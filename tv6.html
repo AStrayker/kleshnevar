@@ -46,7 +46,9 @@
     .sizes { position: relative; z-index: 2; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 2px 0 -18px; text-align: center; }
     .size b { display: block; color: #fff; font-family: Oswald, sans-serif; font-weight: 700; font-size: 71px; line-height: .82; letter-spacing: .01em; text-shadow: 0 3px 0 rgba(0,0,0,.45); }
     .size span { display: block; margin-top: 8px; color: #fff; font-weight: 800; font-size: 28px; line-height: 1; }
-    .size strong { display: inline-block; margin-top: 6px; color: var(--hot); font-family: Oswald, sans-serif; font-weight: 700; font-size: 64px; line-height: .86; white-space: nowrap; text-shadow: 0.7px 0 0 var(--hot), -0.7px 0 0 var(--hot), 0 0.7px 0 var(--hot); }
+    .size .price { margin-top: 4px; }
+    .size .price s { display: block; color: #fff; font-family: Oswald, sans-serif; font-weight: 600; font-size: 28px; line-height: 1; text-decoration: line-through; text-decoration-thickness: 3px; text-decoration-color: var(--hot); }
+    .size strong { display: inline-block; margin-top: 2px; color: var(--hot); font-family: Oswald, sans-serif; font-weight: 700; font-size: 58px; line-height: .86; white-space: nowrap; text-shadow: 0.7px 0 0 var(--hot), -0.7px 0 0 var(--hot), 0 0.7px 0 var(--hot); }
     .size strong::after { content: ""; display: block; height: 5px; margin-top: 3px; background: var(--hot); border-radius: 4px; transform: rotate(-1.5deg); }
     .dish {
       width: calc(100% + 44px); height: 100%; margin: 0 -22px; min-height: 0; display: block;
@@ -172,8 +174,15 @@
         mark.textContent = size;
         const count = document.createElement("span");
         count.textContent = piecesOf(size, counts, i);
-        const price = document.createElement("strong");
-        price.textContent = prices[i] ? sale(prices[i]) + " грн" : "";
+        const price = document.createElement("div");
+        price.className = "price";
+        if (prices[i]) {
+          const old = document.createElement("s");
+          old.textContent = prices[i] + " грн";
+          const now = document.createElement("strong");
+          now.textContent = sale(prices[i]) + " грн";
+          price.append(old, now);
+        }
         card.append(mark, count, price);
         sizesEl.appendChild(card);
       });

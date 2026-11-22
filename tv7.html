@@ -55,16 +55,18 @@
     .kg:empty { display: none; }
     .stack { margin-top: 8px; }
     .col.left h3 { font-size: 24px; line-height: 1.05; }
-    .line { margin-top: 10px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+    .line { margin-top: 8px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+    .line .price, .flavor .price { align-items: flex-end; }
     .line h3 { white-space: nowrap; font-size: 29px; }
     .line .price { font-size: 40px; }
     h3 { margin: 0; color: #fff; font-family: Oswald, sans-serif; font-weight: 600; font-size: 32px; line-height: 1; }
     .meta { margin: 2px 0 0; color: #dedede; font-weight: 700; font-size: 16px; line-height: 1.1; }
     .ings { margin: 3px 0 0; color: #fff; font-weight: 700; font-size: 14px; line-height: 1.12; }
     .ings[hidden] { display: none; }
-    .price { margin: 0; color: var(--price); font-family: Oswald, sans-serif; font-weight: 700; font-size: 44px; line-height: .95; white-space: nowrap; }
+    .price { margin: 0; color: var(--price); font-family: Oswald, sans-serif; font-weight: 700; font-size: 44px; line-height: .95; white-space: nowrap; display: flex; flex-direction: column; align-items: flex-start; }
+    .price s { color: #fff; font-size: .46em; font-weight: 600; line-height: 1; text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--hot); }
     .flavors { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; margin-top: 6px; }
-    .flavor { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding-bottom: 7px; border-bottom: 1px solid rgba(255,255,255,.34); }
+    .flavor { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,.34); }
     .flavor:last-child { border-bottom: 0; }
     .flavor h3 { font-size: 30px; font-weight: 500; white-space: nowrap; }
     .flavor .price { font-size: 38px; }
@@ -231,8 +233,9 @@
     }
     function money(value) {
       const nums = String(value || "").replace(/\s/g, "").match(/\d+/);
-      if (!nums) return "";
-      return Math.round(Number(nums[0]) * 0.85) + " грн";
+      if (!nums) return null;
+      const old = Number(nums[0]);
+      return { old: old + " грн", now: Math.round(old * 0.85) + " грн" };
     }
     function weightOf(value) {
       const text = String(value || "").trim();
@@ -280,7 +283,12 @@
       });
       document.querySelectorAll("[data-key]").forEach((el) => {
         const row = map[el.dataset.key];
-        el.textContent = row ? money(row[3]) : "";
+        const price = row ? money(row[3]) : null;
+        el.replaceChildren();
+        if (!price) return;
+        const old = document.createElement("s");
+        old.textContent = price.old;
+        el.append(old, document.createTextNode(price.now));
       });
       document.querySelectorAll("[data-weight]").forEach((el) => {
         const row = map[el.dataset.weight];
