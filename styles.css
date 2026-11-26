@@ -480,6 +480,29 @@ section { padding: 88px 20px; position: relative; z-index: 2; }
   padding: 8px 0;
 }
 .drawer nav a:hover { color: var(--accent-2); }
+#menu {
+  overflow: hidden;
+}
+#menu > .icon-btn,
+#menu #showMapBtn,
+#menu .drawer-bottom {
+  flex: 0 0 auto;
+}
+#menu nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#menu #showMapBtn {
+  width: 100%;
+}
+#menu nav::-webkit-scrollbar { width: 8px; }
+#menu nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+}
 .drawer-bottom { margin-top: auto; }
 .drawer-bottom h4 {
   color: var(--muted); font-size: 12px;
