@@ -118,6 +118,7 @@
         live = { sections: snap.data().sections || [] };
         ensureSauceSection(live.sections);
         ensureSauceShrimp(live.sections);
+        dropRoeSection(live.sections);
         if (next === lastWrite) return;
         lastWrite = next;
         renderMenu();
@@ -460,7 +461,20 @@
       sections.push(JSON.parse(JSON.stringify(section)));
     });
     ensureSauceShrimp(sections);
+    dropRoeSection(sections);
     return { sections };
+  }
+  function dropRoeSection(sections) {
+    if (!sections) return;
+    for (let i = sections.length - 1; i >= 0; i--) {
+      const section = sections[i];
+      const title = String(section.title || "").trim();
+      if (section.id === "ikra" || title === "Ікра") {
+        sections.splice(i, 1);
+        continue;
+      }
+      section.items = (section.items || []).filter((item) => String(item.group || "").trim() !== "Ікра");
+    }
   }
   function ensureSauceSection(sections) {
     if (!sections) return;

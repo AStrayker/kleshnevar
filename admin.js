@@ -81,6 +81,18 @@
       },
     ].concat(catalog);
   }
+  function dropRoeSection(sections) {
+    if (!sections) return;
+    for (let i = sections.length - 1; i >= 0; i--) {
+      const section = sections[i];
+      const title = String(section.title || "").trim();
+      if (section.id === "ikra" || title === "Ікра") {
+        sections.splice(i, 1);
+        continue;
+      }
+      section.items = (section.items || []).filter((item) => String(item.group || "").trim() !== "Ікра");
+    }
+  }
   async function loadCatalog() {
     const snap = await db.collection("catalog").doc("live").get();
     const live = snap.exists ? (snap.data().sections || []) : [];
@@ -89,6 +101,7 @@
       sections = seed();
       say("Показано меню сайту. Перша зміна запише його.");
     }
+    dropRoeSection(sections);
     paintRows();
   }
   function paintRows() {

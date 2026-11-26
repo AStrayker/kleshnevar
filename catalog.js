@@ -1408,51 +1408,6 @@ window.KLESHNEVAR_CATALOG = {
           "group": "Рибка"
         },
         {
-          "id": "p-209",
-          "name": "Ікра мінтая",
-          "price": 720.0,
-          "unit": "шт",
-          "meta": "0,5 кг",
-          "photo": "assets/menu/roe-pollock.jpg",
-          "group": "Ікра"
-        },
-        {
-          "id": "p-210",
-          "name": "Ікра плотви",
-          "price": 540.0,
-          "unit": "шт",
-          "meta": "0,5 кг",
-          "photo": "assets/menu/roe-roach.jpg",
-          "group": "Ікра"
-        },
-        {
-          "id": "p-211",
-          "name": "Ікра тарані",
-          "price": 560.0,
-          "unit": "шт",
-          "meta": "банка",
-          "photo": "assets/menu/roe-ram.jpg",
-          "group": "Ікра"
-        },
-        {
-          "id": "p-212",
-          "name": "Ікра товстолоба",
-          "price": 1550.0,
-          "unit": "шт",
-          "meta": "0,5 кг",
-          "photo": "assets/menu/roe-carp.jpg",
-          "group": "Ікра"
-        },
-        {
-          "id": "p-213",
-          "name": "Ікра скумбрії",
-          "price": 90.0,
-          "unit": "100 г",
-          "meta": "вагова",
-          "photo": "assets/menu/roe-mackerel.jpg",
-          "group": "Ікра"
-        },
-        {
           "id": "p-214",
           "name": "Окунь холодного копчення",
           "price": 2990.0,
