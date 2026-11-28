@@ -4,9 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script>
   (function () {
-    var BUILD = "261115c";
+    var BUILD = "261128a";
+    function inTelegram() {
+      var tg = window.Telegram && window.Telegram.WebApp;
+      return /tgWebApp/i.test(location.hash) || !!(tg && tg.initData);
+    }
     function formBusy() {
       var form = document.getElementById("orderForm");
       if (!form) return false;
@@ -40,17 +45,46 @@
         })
         .catch(function () {});
     }
+    if (!inTelegram()) {
+      try {
+        var stored = localStorage.getItem("kv-build");
+        if (stored && stored !== BUILD) reload(stored);
+      } catch (e) {}
+      check();
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") check();
+      });
+      window.addEventListener("pageshow", function (e) {
+        if (e.persisted) check();
+      });
+    }
+  })();
+  (function () {
+    var tg = window.Telegram && window.Telegram.WebApp;
+    if (!tg || !tg.initData) return;
+    var root = document.documentElement;
+    root.classList.add("tg-app");
+    if (tg.platform === "web" || tg.platform === "weba" || tg.platform === "webk") root.classList.add("tg-web");
+    function fit() {
+      var stable = tg.viewportStableHeight || tg.viewportHeight || 0;
+      if (!stable) return;
+      root.style.setProperty("--tg-viewport-height", (tg.viewportHeight || stable) + "px");
+      root.style.setProperty("--tg-viewport-stable-height", stable + "px");
+    }
+    try { tg.ready(); } catch (e) {}
+    try { tg.expand(); } catch (e) {}
+    try { if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {}
+    try { tg.setHeaderColor("#070708"); } catch (e) {}
+    try { tg.setBackgroundColor("#070708"); } catch (e) {}
+    fit();
     try {
-      var stored = localStorage.getItem("kv-build");
-      if (stored && stored !== BUILD) reload(stored);
+      tg.onEvent("viewportChanged", function () {
+        fit();
+        if (!tg.isExpanded) {
+          try { tg.expand(); } catch (e) {}
+        }
+      });
     } catch (e) {}
-    check();
-    document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState === "visible") check();
-    });
-    window.addEventListener("pageshow", function (e) {
-      if (e.persisted) check();
-    });
   })();
   </script>
   <title>Клешневар — раки та креветки з доставкою</title>
@@ -73,7 +107,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Permanent+Marker&family=Unbounded:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=261115c" />
+  <link rel="stylesheet" href="styles.css?v=261128a" />
   <link rel="icon" href="ico.svg" />
 </head>
 <body>
