@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache" />
   <script>
   (function () {
-    var BUILD = "261128a";
+    var BUILD = "261130a";
     function formBusy() {
       var form = document.getElementById("orderForm");
       if (!form) return false;
@@ -74,7 +74,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Permanent+Marker&family=Unbounded:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=261128a" />
-  <link rel="stylesheet" href="admin.css?v=261113f" />
+  <link rel="stylesheet" href="admin.css?v=261130a" />
   <link rel="icon" href="ico.svg" />
 </head>
 <body>
@@ -141,6 +141,12 @@
       <select name="type" required>
         <option value="delivery">Доставка</option>
         <option value="pickup">Самовивіз</option>
+      </select>
+      <select name="pay" id="payMethod" required>
+        <option value="" selected disabled>Оплата</option>
+        <option value="online">Оплата онлайн</option>
+        <option value="card">Переказ на картку</option>
+        <option value="place">Оплата на місці</option>
       </select>
       <input name="address" placeholder="Адреса доставки" />
       <textarea name="comment" placeholder="Коментар до замовлення"></textarea>
@@ -324,16 +330,35 @@
       <button class="linkish" type="button" id="closeEdit">Закрити</button>
     </form>
   </div>
+  <div class="auth-modal" id="payModal" hidden>
+    <div class="auth-card">
+      <h2 id="payTitle">Оплата</h2>
+      <p class="hint" id="payNote"></p>
+      <p class="pay-label">Сума</p>
+      <p class="pay-value" id="paySum"></p>
+      <div id="payCardBox" hidden>
+        <p class="pay-label">Номер картки</p>
+        <p class="pay-value" id="payCardNumber"></p>
+        <p class="pay-value" id="payCardName" hidden></p>
+        <button class="btn btn-ghost" type="button" id="payCopyCard">Скопіювати картку</button>
+      </div>
+      <p class="pay-label">Коментар до переказу</p>
+      <p class="pay-value" id="payComment"></p>
+      <button class="btn btn-ghost" type="button" id="payCopyComment">Скопіювати коментар</button>
+      <a class="btn btn-primary" id="payGo" href="" target="_blank" rel="noopener">Відкрити оплату</a>
+      <button class="linkish" type="button" id="payClose">Закрити</button>
+    </div>
+  </div>
   <div class="toast" id="toast"></div>
 
   <script src="catalog.js?v=261115b"></script>
-  <script src="config.js?v=261108c"></script>
+  <script src="config.js?v=261130a"></script>
   <script src="config.secrets.example.js?v=261108c"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-storage-compat.js"></script>
-  <script src="app2.js?v=261115b"></script>
+  <script src="app2.js?v=261130a"></script>
   <script src="track.js?v=261108c"></script>
 </body>
 </html>

@@ -13,5 +13,8 @@ window.KLESHNEVAR = {
   minOrder: 999,
   deliveryNote:
     "Доставка згідно з тарифами перевізника.",
-  orderBotUrl: "https://kleshnevartelegrambot-production.up.railway.app"
+  orderBotUrl: "https://kleshnevartelegrambot-production.up.railway.app",
+  monoJar: "https://send.monobank.ua/6Cn8PxxxiG",
+  payCardNumber: "",
+  payCardName: ""
 };

@@ -311,22 +311,91 @@
     );
   }
 
+  function transferComment(name, phone, note) {
+    const base = ("Замовлення " + name + " " + phone).replace(/\s+/g, " ").trim();
+    const extra = String(note || "").replace(/\s+/g, " ").trim();
+    return (extra ? base + ". " + extra : base).slice(0, 160);
+  }
+
+  function monoAmount(sum) {
+    const amount = Math.round(Number(sum) * 100) / 100;
+    if (amount < 100 || amount > 14999) return "";
+    return amount.toFixed(2).replace(/\.00$/, "");
+  }
+
+  function monoUrl(sum, comment) {
+    const url = new URL(String(C.monoJar || "https://send.monobank.ua/6Cn8PxxxiG").split("?")[0]);
+    const amount = monoAmount(sum);
+    if (amount) url.searchParams.set("a", amount);
+    if (comment) url.searchParams.set("t", comment);
+    return url.toString();
+  }
+
+  async function copyText(text, ok) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(ok);
+    } catch (err) {
+      toast("Не вдалося скопіювати");
+    }
+  }
+
+  function showPay(mode, order, comment) {
+    const online = mode === "online";
+    const number = String(C.payCardNumber || "").replace(/\s+/g, " ").trim();
+    const holder = String(C.payCardName || "").trim();
+    $("#payTitle").textContent = online ? "Оплата онлайн" : "Переказ на картку";
+    $("#paySum").textContent = money(order.sum);
+    $("#payComment").textContent = comment;
+    $("#payGo").hidden = !online;
+    $("#payCardBox").hidden = online;
+    if (online) {
+      const amount = monoAmount(order.sum);
+      $("#payGo").href = monoUrl(order.sum, comment);
+      $("#payNote").textContent = amount
+        ? "Сума і коментар уже підставлено на сторінці Monobank."
+        : "Сума поза межами банки: від 100 до 14 999 грн. Вкажіть її на сторінці Monobank вручну. Коментар уже підставлено.";
+    } else {
+      $("#payCardNumber").textContent = number || "Номер картки ще не додано";
+      $("#payCardName").textContent = holder;
+      $("#payCardName").hidden = !holder;
+      $("#payCopyCard").hidden = !number;
+      $("#payNote").textContent = "Перекажіть цю суму і вставте коментар у призначення платежу.";
+    }
+    $("#payModal").hidden = false;
+  }
+
+  $("#payClose").addEventListener("click", () => {
+    $("#payModal").hidden = true;
+  });
+  $("#payCopyComment").addEventListener("click", () => {
+    copyText($("#payComment").textContent, "Коментар скопійовано");
+  });
+  $("#payCopyCard").addEventListener("click", () => {
+    copyText($("#payCardNumber").textContent, "Номер картки скопійовано");
+  });
+
   $("#orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!cart.length) return toast("Кошик порожній");
     const fd = new FormData(e.target);
     const type = fd.get("type");
+    const pay = String(fd.get("pay") || "");
     const sum = Math.round(cart.reduce((s, i) => s + payable(i), 0) * 100) / 100;
     if (type === "delivery" && sum < C.minOrder) {
       return toast("Мінімальне замовлення на доставку — " + C.minOrder + " грн");
     }
+    const name = fd.get("name").trim();
+    const phone = fd.get("phone").trim();
+    const note = fd.get("comment").trim();
     const order = {
       createdAt: new Date().toISOString(),
-      name: fd.get("name").trim(),
-      phone: fd.get("phone").trim(),
+      name,
+      phone,
       type,
+      pay,
       address: fd.get("address").trim(),
-      comment: fd.get("comment").trim(),
+      comment: note,
       items: cart.map((i) => {
         if (!i.tara) return i;
         const tara = taraCost(i.qty != null ? i.qty : i.kg, i.taraTable);
@@ -335,6 +404,10 @@
       sum,
       status: "new",
     };
+    const bankComment = transferComment(name, phone, note);
+    const openPay = type === "pickup" && (pay === "online" || pay === "card");
+    let payWindow = null;
+    if (type === "pickup" && pay === "online") payWindow = window.open("about:blank", "_blank");
 
     const btn = $("#submitBtn");
     btn.disabled = true;
@@ -376,7 +449,15 @@
       e.target.reset();
       closeAll();
       toast(C.orderBotUrl || db ? "Замовлення прийнято" : "Замовлення збережено локально");
+      if (openPay) {
+        if (pay === "online" && payWindow) {
+          try { payWindow.location.href = monoUrl(sum, bankComment); }
+          catch (err) { payWindow.close(); }
+        }
+        showPay(pay, order, bankComment);
+      }
     } catch (err) {
+      if (payWindow) payWindow.close();
       console.error(err);
       toast("Не вдалося надіслати. Зателефонуйте нам.");
     } finally {
@@ -384,7 +465,7 @@
       btn.textContent = "Оформити замовлення";
     }
   });
-    const orderType = $("#orderForm [name=type]");
+  const orderType = $("#orderForm [name=type]");
   const addressInput = $("#orderForm [name=address]");
   function syncAddress() {
     const pickup = orderType.value === "pickup";

@@ -44,6 +44,10 @@
 }
 .auth-card textarea { height: 80px; padding: 10px 12px; resize: vertical; }
 .auth-card .btn { width: 100%; }
+#payModal { z-index: 90; }
+#payModal [hidden] { display: none !important; }
+.pay-label { color: var(--muted); font-size: 12px; margin: 0; }
+.pay-value { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: 0.03em; word-break: break-word; }
 #loginBox[hidden],
 #panel[hidden],
 #gate[hidden],
