@@ -2,22 +2,8 @@
   const C = window.KLESHNEVAR || {};
   const sections = (window.KLESHNEVAR_CATALOG && window.KLESHNEVAR_CATALOG.sections) || [];
 
-  const SHRIMP = [
-    ["Том Ям", "assets/shrimp-tomyum.jpg"],
-    ["Том Кха", "assets/shrimp-tomkha.jpg"],
-    ["Класичні", "assets/shrimp-classic.jpg"],
-    ["Вершкові", "assets/shrimp-cream.jpg"],
-    ["Часниково-гострі", "assets/shrimp-garlic.jpg"],
-    ["Томатний", "assets/shrimp-tomato.jpg"],
-  ];
-  const BROTHS = [
-    ["BBQ", "assets/cray-bbq.jpg?v=2"],
-    ["Вершкові", "assets/cray-cream.jpg?v=2"],
-    ["Класика", "assets/cray-classic.jpg?v=2"],
-    ["Томатний", "assets/cray-tomato.jpg?v=2"],
-    ["Пікантний / HOT", "assets/cray-hot.jpg?v=2"],
-    ["Табаско", "assets/cray-tabasco.jpg?v=1"],
-  ];
+  const SHRIMP = ["Том Ям", "Том Кха", "Класичні", "Вершкові", "Часниково-гострі", "Томатний"];
+  const BROTHS = ["BBQ", "Вершкові", "Класика", "Томатний", "Пікантний / HOT", "Табаско"];
   const SIZES = [
     { id: "M", label: "M", price: 1300, pcs: "30–35 шт/кг" },
     { id: "L", label: "L", price: 1750, pcs: "23–25 шт/кг" },
@@ -26,23 +12,10 @@
   ];
   const SHRIMP_PRICE = 899;
   const SAUCES = [
-    {
-      id: "shrimp-cream-sauce",
-      name: "Креветка соус Вершковий",
-      price: 1199,
-      unit: "порц.",
-      meta: "порція 1 кг",
-      photo: "assets/menu/shrimp-cream.jpg",
-    },
-    {
-      id: "shrimp-sauce-tomyum",
-      name: "Креветка в соусі Том Ям",
-      price: 1199,
-      unit: "порц.",
-      meta: "порція 1 кг",
-      photo: "assets/shrimp-tomyum.jpg",
-    },
+    { id: "shrimp-cream-sauce", name: "Креветка соус Вершковий", price: 1199, unit: "порц.", meta: "порція 1 кг" },
+    { id: "shrimp-sauce-tomyum", name: "Креветка в соусі Том Ям", price: 1199, unit: "порц.", meta: "порція 1 кг" },
   ];
+  const CART_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M3 4h2l2.2 11h11.3l1.8-7H7"/></svg>`;
 
   let cart = loadCart();
 
@@ -61,6 +34,14 @@
       maximumFractionDigits: 2,
     }).format(v) + " грн";
   }
+  function priceText(n) {
+    const v = Math.round(Number(n) * 100) / 100;
+    return new Intl.NumberFormat("uk-UA", {
+      minimumFractionDigits: Number.isInteger(v) ? 0 : 2,
+      maximumFractionDigits: 2,
+      useGrouping: false,
+    }).format(v);
+  }
   function taraCost(liters) {
     const halves = Math.max(1, Math.round(Number(liters) * 2));
     const full = Math.floor(halves / 4);
@@ -77,10 +58,6 @@
       minimumFractionDigits: Number.isInteger(v) ? 0 : 1,
       maximumFractionDigits: 1,
     }).format(v);
-  }
-  function parseQty(text) {
-    const n = Number(String(text).replace(",", ".").replace(/[^\d.]/g, ""));
-    return Number.isFinite(n) ? n : 1;
   }
   function esc(s) {
     return String(s).replace(/[&<>"']/g, (ch) => ({
@@ -124,88 +101,125 @@
     saveCart();
     toast("Додано в кошик");
   }
-
-  function qtyBox(drink, unit) {
-    if (drink) {
-      return `<div class="qty qty-drink">
-        <button type="button" data-step="-0.5" aria-label="Менше">−</button>
-        <span class="qty-val">0,5</span>
-        <button type="button" data-step="0.5" aria-label="Більше">+</button>
-        <span class="unit">л</span>
-        <span class="tara-note">6 грн/тара</span>
-      </div>`;
-    }
-    return `<div class="qty">
-      <button type="button" data-step="-1" aria-label="Менше">−</button>
-      <span class="qty-val">1</span>
-      <button type="button" data-step="1" aria-label="Більше">+</button>
-      <span class="unit">${esc(unit)}</span>
+  function weightOf(meta) {
+    const text = String(meta || "");
+    const kg = text.match(/(\d+(?:[,.]\d+)?)\s*кг/i);
+    if (kg) return kg[1].replace(".", ",") + " кг";
+    const grams = text.match(/(\d+)\s*г/i);
+    if (grams) return grams[1] + " г";
+    return "1 порц.";
+  }
+  function brothName(name) {
+    if (name === "BBQ") return "Раки BBQ";
+    if (name === "Пікантний / HOT") return "Раки пікантні";
+    return "Раки " + name.toLowerCase();
+  }
+  function lineTotal(qty, unitPrice, drink) {
+    const total = qty * unitPrice + (drink ? taraCost(qty) : 0);
+    return Math.round(total * 100) / 100;
+  }
+  function paintLine(line) {
+    const qty = Number(line.dataset.qty);
+    const drink = line.dataset.drink === "1";
+    line.querySelector(".qty-val").textContent = drink ? litersText(qty) : String(qty);
+    line.querySelector(".cost").textContent = priceText(lineTotal(qty, Number(line.dataset.price), drink));
+    if (drink) line.querySelector(".w").textContent = litersText(qty) + " л";
+  }
+  function stepper(qtyText, step) {
+    return `<span class="step">
+      <button type="button" data-step="-${step}" aria-label="Менше">−</button>
+      <span class="qty-val">${qtyText}</span>
+      <button type="button" data-step="${step}" aria-label="Більше">+</button>
+    </span>`;
+  }
+  function costCell(amount) {
+    return `<span class="cost-wrap"><span class="cost">${priceText(amount)}</span><button class="add" type="button" aria-label="У кошик">${CART_ICON}</button></span>`;
+  }
+  function dots() {
+    return `<div class="dots"></div>`;
+  }
+  function sizeList(current) {
+    const buttons = SIZES.map((size) => {
+      const selected = size.id === current ? ` aria-selected="true"` : "";
+      return `<button type="button" data-size="${size.id}"${selected}>${size.label}<span>${priceText(size.price)} · ${esc(size.pcs)}</span></button>`;
+    }).join("");
+    return `<div class="size-wrap"><button class="size" type="button" aria-haspopup="listbox" aria-expanded="false">${current}</button><div class="pop" hidden>${buttons}</div></div>`;
+  }
+  function head(sized, nameLabel) {
+    const size = sized ? `<span>Роз.</span>` : "";
+    return `<div class="cols head${sized ? " sized" : ""}"><span>Вага</span>${size}<span>${nameLabel}</span><span>Кількість</span><span>Вартість</span></div>`;
+  }
+  function row(opts) {
+    const drink = !!opts.drink;
+    const qty = drink ? 0.5 : 1;
+    const sized = opts.sized ? " sized" : "";
+    const sizeCell = opts.sized ? sizeList("M") : "";
+    const attrs = [
+      `data-kind="${esc(opts.kind)}"`,
+      `data-qty="${qty}"`,
+      `data-price="${opts.price}"`,
+      drink ? `data-drink="1"` : "",
+      opts.broth ? `data-broth="${esc(opts.broth)}"` : "",
+      opts.flavor ? `data-flavor="${esc(opts.flavor)}"` : "",
+      opts.id ? `data-id="${esc(opts.id)}"` : "",
+      opts.sized ? `data-size-id="M"` : "",
+    ].filter(Boolean).join(" ");
+    return `<div class="line" ${attrs}>
+      <div class="cols${sized}">
+        <span class="w">${esc(opts.weight)}</span>
+        ${sizeCell}
+        <span class="name">${esc(opts.name)}</span>
+        ${stepper(drink ? litersText(qty) : "1", drink ? "0.5" : "1")}
+        ${costCell(lineTotal(qty, opts.price, drink))}
+      </div>
+      ${dots()}
     </div>`;
   }
-  function row(photo, body) {
-    return `<article class="item">
-      <div class="photo" style="background-image:url('${esc(photo)}')"></div>
-      <div>${body}</div>
-    </article>`;
-  }
-  function block(id, title, note, rows) {
-    return `<section class="block" id="${id}">
-      <h2>${title}</h2>
-      <p class="note">${note}</p>
-      <div class="list">${rows}</div>
-    </section>`;
+  function block(id, title, headHtml, rows) {
+    return `<section class="block" id="${id}"><h2>${title}</h2>${headHtml}${rows}</section>`;
   }
 
   function crayfish() {
-    const options = SIZES.map(
-      (size) => `<option value="${size.id}">${size.label} · ${size.pcs} · ${money(size.price)}/кг</option>`
-    ).join("");
-    const rows = BROTHS.map(([name, photo]) => row(photo, `
-      <h3>Раки</h3>
-      <p class="meta">${esc(name)}</p>
-      <p class="price" data-price>${money(SIZES[0].price)} / кг</p>
-      <select class="size">${options}</select>
-      ${qtyBox(false, "кг")}
-      <button class="add" type="button">У кошик</button>
-    `).replace("<article", `<article data-kind="cray" data-broth="${esc(name)}"`)).join("");
-    return block("raky", "Раки", "Ціна за 1 кг. Оберіть розмір і бульйон.", rows);
+    const rows = BROTHS.map((name) => row({
+      kind: "cray",
+      sized: true,
+      weight: "1 кг",
+      name: brothName(name),
+      broth: name,
+      price: SIZES[0].price,
+    })).join("");
+    return block("raky", "Раки", head(true, "Бульйон."), rows);
   }
   function shrimp() {
-    const rows = SHRIMP.map(([name, photo]) => row(photo, `
-      <h3>Креветки</h3>
-      <p class="meta">${esc(name)}</p>
-      <p class="price">${money(SHRIMP_PRICE)} / кг</p>
-      ${qtyBox(false, "кг")}
-      <button class="add" type="button">У кошик</button>
-    `).replace("<article", `<article data-kind="shrimp" data-flavor="${esc(name)}"`)).join("");
-    return block("krevetky", "Креветки", "Ціна за 1 кг.", rows);
+    const rows = SHRIMP.map((name) => row({
+      kind: "shrimp",
+      weight: "1 кг",
+      name: "Креветки " + name.toLowerCase(),
+      flavor: name,
+      price: SHRIMP_PRICE,
+    })).join("");
+    return block("krevetky", "Креветки", head(false, "Смак."), rows);
   }
-  function catalogRows(list, kind) {
-    return list.map((item) => {
-      const drink = item.unit === "л";
-      const half = drink ? `<p class="price-half">${money(item.price / 2)} / 0,5 л</p>` : "";
-      return row(item.photo, `
-        <h3>${esc(item.name)}</h3>
-        <p class="meta">${esc(item.meta)}</p>
-        ${half}
-        <p class="price">${money(item.price)} / ${esc(item.unit)}</p>
-        ${qtyBox(drink, item.unit)}
-        <button class="add" type="button">У кошик</button>
-      `).replace("<article", `<article data-kind="${kind}" data-id="${esc(item.id)}"`);
-    }).join("");
-  }
-  function mixes() {
-    const list = itemsOf("kuhnia").filter((item) => item.id !== "shrimp-cream-sauce");
-    return block("miksy", "Мікси та панко", "Порції готові до замовлення.", catalogRows(list, "catalog"));
-  }
-  function sauces() {
-    return block("sousy", "Соуси", "Порція 1 кг.", catalogRows(SAUCES, "catalog"));
-  }
-  function drinks() {
-    return block("napoi", "Напої", "Ціна за 1 л. Тара рахується в рядку.", catalogRows(itemsOf("napoi"), "catalog"));
+  function catalogBlock(id, title, label, list) {
+    const rows = list.map((item) => row({
+      kind: "catalog",
+      id: item.id,
+      weight: item.unit === "л" ? "0,5 л" : weightOf(item.meta),
+      name: item.name,
+      price: item.price,
+      drink: item.unit === "л",
+    })).join("");
+    return block(id, title, head(false, label), rows);
   }
 
-  document.getElementById("menu").innerHTML = [crayfish(), shrimp(), mixes(), sauces(), drinks()].join("");
+  const mixes = itemsOf("kuhnia").filter((item) => item.id !== "shrimp-cream-sauce");
+  document.getElementById("menu").innerHTML = [
+    crayfish(),
+    shrimp(),
+    catalogBlock("miksy", "Мікси та панко", "Страва.", mixes),
+    catalogBlock("sousy", "Соуси", "Страва.", SAUCES),
+    catalogBlock("napoi", "Напої", "Напій.", itemsOf("napoi")),
+  ].join("");
   paintBasket();
 
   const mapQuery = encodeURIComponent(C.mapsQuery || "просп. Шевченка, 31/32, Каменское");
@@ -215,53 +229,90 @@
   document.getElementById("phoneLink").href = C.phoneHref || document.getElementById("phoneLink").href;
   document.getElementById("mapLink").href = "https://www.google.com/maps/search/?api=1&query=" + mapQuery;
 
+  function closePops(except) {
+    document.querySelectorAll(".pop").forEach((pop) => {
+      if (pop === except) return;
+      pop.hidden = true;
+      const opener = pop.parentElement.querySelector(".size");
+      if (opener) opener.setAttribute("aria-expanded", "false");
+    });
+  }
+
   document.getElementById("menu").addEventListener("click", (e) => {
+    const sizePick = e.target.closest(".pop [data-size]");
+    if (sizePick) {
+      const line = sizePick.closest(".line");
+      const size = SIZES.find((entry) => entry.id === sizePick.dataset.size) || SIZES[0];
+      line.dataset.sizeId = size.id;
+      line.dataset.price = String(size.price);
+      const opener = line.querySelector(".size");
+      opener.textContent = size.label;
+      line.querySelectorAll("[data-size]").forEach((button) => {
+        if (button === sizePick) button.setAttribute("aria-selected", "true");
+        else button.removeAttribute("aria-selected");
+      });
+      paintLine(line);
+      closePops();
+      return;
+    }
+
+    const sizeBtn = e.target.closest(".size");
+    if (sizeBtn) {
+      const pop = sizeBtn.parentElement.querySelector(".pop");
+      const open = pop.hidden;
+      closePops(open ? pop : null);
+      pop.hidden = !open;
+      sizeBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) {
+        const rect = sizeBtn.getBoundingClientRect();
+        pop.classList.toggle("up", rect.bottom + 220 > window.innerHeight);
+      }
+      return;
+    }
+
     const stepBtn = e.target.closest("[data-step]");
     if (stepBtn) {
-      const box = stepBtn.closest(".qty");
-      const valEl = box.querySelector(".qty-val");
-      const drink = box.classList.contains("qty-drink");
-      const current = parseQty(valEl.textContent);
-      const rawStep = +stepBtn.dataset.step;
-      const step = drink ? rawStep : Math.sign(rawStep) || 1;
+      const line = stepBtn.closest(".line");
+      const drink = line.dataset.drink === "1";
+      const current = Number(line.dataset.qty);
+      const step = drink ? Number(stepBtn.dataset.step) : Math.sign(Number(stepBtn.dataset.step)) || 1;
       const min = drink ? 0.5 : 1;
       let next = Math.round((current + step) * 10) / 10;
       if (next < min) next = min;
       if (!drink) next = Math.round(next);
-      valEl.textContent = drink ? litersText(next) : String(next);
-      if (drink) box.querySelector(".tara-note").textContent = money(taraCost(next)) + "/тара";
+      line.dataset.qty = String(next);
+      paintLine(line);
       return;
     }
+
     const add = e.target.closest(".add");
     if (!add) return;
-    const card = add.closest(".item");
-    const drink = card.querySelector(".qty-drink");
-    const raw = parseQty(card.querySelector(".qty-val").textContent);
-    const qty = drink ? Math.max(0.5, Math.round(raw * 2) / 2) : Math.max(1, Math.round(raw));
-    if (card.dataset.kind === "cray") {
-      const size = SIZES.find((entry) => entry.id === card.querySelector(".size").value) || SIZES[0];
+    const line = add.closest(".line");
+    const qty = Number(line.dataset.qty);
+    if (line.dataset.kind === "cray") {
+      const size = SIZES.find((entry) => entry.id === line.dataset.sizeId) || SIZES[0];
       addItem({
-        id: "cray-" + size.id + "-" + card.dataset.broth,
+        id: "cray-" + size.id + "-" + line.dataset.broth,
         title: "Раки " + size.label,
-        extra: card.dataset.broth,
+        extra: line.dataset.broth,
         kg: qty,
         price: size.price,
         unit: "кг",
       });
       return;
     }
-    if (card.dataset.kind === "shrimp") {
+    if (line.dataset.kind === "shrimp") {
       addItem({
-        id: "shrimp-" + card.dataset.flavor,
+        id: "shrimp-" + line.dataset.flavor,
         title: "Креветки",
-        extra: card.dataset.flavor,
+        extra: line.dataset.flavor,
         kg: qty,
         price: SHRIMP_PRICE,
         unit: "кг",
       });
       return;
     }
-    const item = findItem(card.dataset.id);
+    const item = findItem(line.dataset.id);
     if (!item) return;
     addItem({
       id: item.id,
@@ -270,15 +321,12 @@
       kg: qty,
       unit: item.unit,
       price: item.price,
-      tara: drink ? true : undefined,
+      tara: line.dataset.drink === "1" ? true : undefined,
     });
   });
 
-  document.getElementById("menu").addEventListener("change", (e) => {
-    const sel = e.target.closest(".size");
-    if (!sel) return;
-    const size = SIZES.find((entry) => entry.id === sel.value) || SIZES[0];
-    sel.closest(".item").querySelector("[data-price]").textContent = money(size.price) + " / кг";
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".size-wrap")) closePops();
   });
 
   function findItem(id) {
