@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Клешневар — меню</title>
+  <meta name="description" content="Меню Клешневар: раки, креветки, мікси та панко, соуси і напої." />
+  <meta name="theme-color" content="#100e0c" />
+  <link rel="icon" href="ico.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="menu.css?v=1" />
+</head>
+<body>
+  <svg class="filters" aria-hidden="true">
+    <filter id="crush" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="3" seed="4" result="noise" />
+      <feDisplacementMap id="disp" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+
+  <article id="sheet">
+    <header class="mast">
+      <p class="mark">Клешневар</p>
+      <h1>Меню</h1>
+      <p class="basket" id="basket">Кошик порожній</p>
+    </header>
+
+    <nav class="jump" aria-label="Розділи меню">
+      <a href="#raky">Раки</a>
+      <a href="#krevetky">Креветки</a>
+      <a href="#miksy">Мікси та панко</a>
+      <a href="#sousy">Соуси</a>
+      <a href="#napoi">Напої</a>
+    </nav>
+
+    <div id="menu"></div>
+
+    <footer class="dock">
+      <div class="dock-side dock-left">
+        <a class="icon" id="igLink" href="https://www.instagram.com/kleshnevar_km_/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <a class="icon" id="ttLink" href="https://www.tiktok.com/@kleshnevar" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.5 3c.4 2.6 1.9 4.4 4.5 4.7v3.1c-1.5 0-2.9-.5-4.1-1.3v6.2c0 3.4-2.6 6.1-6.2 6.1S2.5 19.1 2.5 15.7c0-3.3 2.5-6 5.8-6.1v3.2c-.5.2-1 .6-1 1.4 0 1.2 1 2.1 2.2 2.1s2.1-1 2.1-2.2V3h2.9z"/></svg>
+        </a>
+        <a class="icon" id="tgLink" href="https://t.me/" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.7 4.3 3.4 11c-1.2.5-1.2 1.1-.2 1.4l4.4 1.4 1.7 5.2c.2.6.1.8.7.8.3 0 .5-.1.7-.3l2.5-2.4 4.6 3.4c.8.5 1.4.2 1.6-.8l2.9-13.7c.3-1.2-.5-1.8-1.6-1.3zM9.2 13.7l8.8-5.5c.4-.3.8-.1.5.2l-7.5 6.8-.3 3.2-1.5-4.7z"/></svg>
+        </a>
+      </div>
+      <button class="full" id="fullMenu" type="button">Повний асортимент</button>
+      <div class="dock-side dock-right">
+        <a class="icon" id="mapLink" href="https://www.google.com/maps/search/?api=1&amp;query=%D0%BF%D1%80%D0%BE%D1%81%D0%BF.%20%D0%A8%D0%B5%D0%B2%D1%87%D0%B5%D0%BD%D0%BA%D0%B0%2C%2031%2F32%2C%20%D0%9A%D0%B0%D0%BC%D0%B5%D0%BD%D1%81%D0%BA%D0%BE%D0%B5" target="_blank" rel="noopener noreferrer" aria-label="Карта">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
+        </a>
+        <a class="icon" id="reviewLink" href="https://www.google.com/maps/search/?api=1&amp;query=Kleshnevar%20%D0%BF%D1%80%D0%BE%D1%81%D0%BF.%20%D0%A8%D0%B5%D0%B2%D1%87%D0%B5%D0%BD%D0%BA%D0%B0%2031%2F32%20%D0%9A%D0%B0%D0%BC%27%D1%8F%D0%BD%D1%81%D1%8C%D0%BA%D0%B5" target="_blank" rel="noopener noreferrer" aria-label="Відгук">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2 14.4 8.3l5.6.7-4.1 3.8 1.1 5.5L12 15.8 7 18.3l1.1-5.5L4 9l5.6-.7L12 3.2z"/></svg>
+        </a>
+        <a class="icon" id="phoneLink" href="tel:+380636503959" aria-label="Телефон">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6.5 3.8h3L11 8 8.8 9.6a12 12 0 0 0 5.6 5.6L16 13l4.2 1.5v3c0 .9-.7 1.7-1.6 1.7C10.2 19.8 4.2 13.8 4.2 5.4c0-.9.8-1.6 1.6-1.6h.7z"/></svg>
+        </a>
+      </div>
+    </footer>
+  </article>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="catalog.js?v=261108c"></script>
+  <script src="config.js?v=261108c"></script>
+  <script src="menu.js?v=1"></script>
+</body>
+</html>
