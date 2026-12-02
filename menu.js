@@ -1,20 +1,25 @@
 (() => {
   const C = window.KLESHNEVAR || {};
-  const sections = (window.KLESHNEVAR_CATALOG && window.KLESHNEVAR_CATALOG.sections) || [];
+  const catalog = window.KLESHNEVAR_CATALOG || {};
+  const sections = catalog.sections || [];
+  const board = catalog.board || {};
 
   const SHRIMP = ["Том Ям", "Том Кха", "Класичні", "Вершкові", "Часниково-гострі", "Томатний"];
   const BROTHS = ["BBQ", "Вершкові", "Класика", "Томатний", "Пікантний / HOT", "Табаско"];
-  const SIZES = [
+  const SIZES = board.crayfishSizes || [
     { id: "M", label: "M", price: 1300, pcs: "30–35 шт/кг" },
     { id: "L", label: "L", price: 1750, pcs: "23–25 шт/кг" },
     { id: "XL", label: "XL", price: 2300, pcs: "15–18 шт/кг" },
     { id: "XXL", label: "XXL", price: 2800, pcs: "10–14 шт/кг" },
   ];
-  const SHRIMP_PRICE = 899;
-  const SAUCES = [
-    { id: "shrimp-cream-sauce", name: "Креветка соус Вершковий", price: 1199, unit: "порц.", meta: "порція 1 кг" },
-    { id: "shrimp-sauce-tomyum", name: "Креветка в соусі Том Ям", price: 1199, unit: "порц.", meta: "порція 1 кг" },
-  ];
+  const SHRIMP_PRICE = board.shrimpPrice || 999;
+  const SAUCES = (board.shrimpSauces || []).map((item) => ({
+    id: item.id,
+    name: item.title || item.name,
+    price: item.price,
+    unit: "порц.",
+    meta: "порція 1 кг",
+  }));
   const CART_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M3 4h2l2.2 11h11.3l1.8-7H7"/></svg>`;
 
   let cart = loadCart();
@@ -212,7 +217,7 @@
     return block(id, title, head(false, label), rows);
   }
 
-  const mixes = itemsOf("kuhnia").filter((item) => item.id !== "shrimp-cream-sauce");
+  const mixes = itemsOf("kuhnia").filter((item) => item.id !== "shrimp-cream-sauce" && item.id !== "shrimp-sauce-tomyum");
   document.getElementById("menu").innerHTML = [
     crayfish(),
     shrimp(),
@@ -351,81 +356,32 @@
     }
     const sheet = document.getElementById("sheet");
     const rect = sheet.getBoundingClientRect();
-    const insetX = Math.min(28, Math.max(16, rect.width * 0.06));
     const top = Math.max(rect.top, 0);
-    const left = rect.left + insetX;
-    const width = Math.max(160, rect.width - insetX * 2);
+    const left = rect.left;
+    const width = Math.max(160, rect.width);
     const bottom = Math.min(rect.bottom, window.innerHeight);
     const height = Math.max(180, bottom - top);
-    const scale = width / rect.width;
     const world = document.createElement("div");
-    world.className = "roll-world";
-    const stage = document.createElement("div");
-    stage.className = "roll-stage";
-    stage.style.top = top + "px";
-    stage.style.left = left + "px";
-    stage.style.width = width + "px";
-    stage.style.height = height + "px";
-    const flat = document.createElement("div");
-    flat.className = "roll-flat";
+    world.className = "snow-world";
+    const paper = document.createElement("div");
+    paper.className = "snow-paper";
+    paper.style.top = top + "px";
+    paper.style.left = left + "px";
+    paper.style.width = width + "px";
+    paper.style.height = height + "px";
     const content = document.createElement("div");
     while (sheet.firstChild) content.appendChild(sheet.firstChild);
-    content.style.width = rect.width + "px";
-    content.style.transformOrigin = "0 0";
-    const shown = top - rect.top;
-    content.style.transform = "translateY(" + (-shown * scale).toFixed(2) + "px) scale(" + scale.toFixed(4) + ")";
-    flat.appendChild(content);
-    const lip = document.createElement("div");
-    lip.className = "roll-lip";
-    lip.setAttribute("aria-hidden", "true");
-    const tube = document.createElement("div");
-    tube.className = "roll-tube";
-    tube.setAttribute("aria-hidden", "true");
-    const spiral = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#f7f7f7"/><path d="M20 21c2-1 4-1 5 1 2 3 0 6-3 7-5 1-8-2-8-6 0-6 6-9 11-7 6 3 7 12 2 17-7 6-18 2-20-6-2-9 8-16 16-14 9 2 13 14 8 22" fill="none" stroke="#bdbdbd" stroke-width="2.2" stroke-linecap="round"/></svg>';
-    const leftEnd = document.createElement("div");
-    const rightEnd = document.createElement("div");
-    leftEnd.className = "roll-end";
-    rightEnd.className = "roll-end";
-    leftEnd.innerHTML = spiral;
-    rightEnd.innerHTML = spiral;
-    tube.append(leftEnd, rightEnd);
-    stage.append(flat, lip, tube);
-    world.appendChild(stage);
+    content.style.transform = "translateY(" + (rect.top - top).toFixed(1) + "px)";
+    paper.appendChild(content);
+    const ball = document.createElement("div");
+    ball.className = "snow-ball";
+    ball.setAttribute("aria-hidden", "true");
+    ball.style.left = (left + width / 2) + "px";
+    ball.style.top = (top + height / 2) + "px";
+    world.append(paper, ball);
     document.body.appendChild(world);
     sheet.setAttribute("hidden", "");
     document.body.classList.add("leaving");
-    const started = performance.now();
-    const duration = 1800;
-    function frame(now) {
-      const t = Math.min(1, (now - started) / duration);
-      const curl = Math.min(1, t / 0.16);
-      const travel = t <= 0.14 ? 0 : t >= 0.86 ? 1 : (t - 0.14) / 0.72;
-      const exit = t <= 0.86 ? 0 : (t - 0.86) / 0.14;
-      const visible = height * (1 - travel);
-      flat.style.clipPath = "inset(0px 0px " + (height - visible).toFixed(1) + "px 0px)";
-      const tubeH = (46 + travel * 14) * (1 - exit * 0.25);
-      const cap = Math.max(8, tubeH * 0.42);
-      lip.style.left = cap.toFixed(1) + "px";
-      lip.style.right = cap.toFixed(1) + "px";
-      lip.style.height = (16 * curl * (1 - exit)).toFixed(1) + "px";
-      lip.style.top = (visible - 4 - exit * 60).toFixed(1) + "px";
-      lip.style.opacity = String(curl * (1 - exit));
-      tube.style.left = "0px";
-      tube.style.width = width.toFixed(1) + "px";
-      tube.style.height = Math.max(1, tubeH).toFixed(1) + "px";
-      tube.style.top = (visible - tubeH * 0.72 - exit * 80).toFixed(1) + "px";
-      tube.style.opacity = String(Math.min(1, curl * 1.4) * (1 - exit));
-      const spin = travel * 700 + curl * 30;
-      [leftEnd, rightEnd].forEach((end, index) => {
-        end.style.width = tubeH.toFixed(1) + "px";
-        end.style.height = tubeH.toFixed(1) + "px";
-        end.style.left = index === 0 ? (-tubeH * 0.28).toFixed(1) + "px" : "auto";
-        end.style.right = index === 1 ? (-tubeH * 0.28).toFixed(1) + "px" : "auto";
-        end.style.transform = "rotate(" + spin.toFixed(1) + "deg)";
-      });
-      if (t < 1) requestAnimationFrame(frame);
-      else location.href = "index.html";
-    }
-    requestAnimationFrame(frame);
+    setTimeout(() => { location.href = "index.html"; }, 1150);
   });
 })();

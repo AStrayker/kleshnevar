@@ -236,47 +236,55 @@ img { max-width: 100%; display: block; }
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-.roll-world {
+.snow-world { position: fixed; inset: 0; z-index: 6; pointer-events: none; }
+.snow-paper {
   position: fixed;
-  inset: 0;
-  z-index: 6;
-  pointer-events: none;
-}
-.roll-stage {
-  position: absolute;
-}
-.roll-flat {
-  position: absolute;
-  inset: 0;
   overflow: hidden;
   background: #000;
+  transform-origin: 50% 50%;
+  animation: snow-crumple 1.15s ease-in forwards;
 }
-.roll-lip {
-  position: absolute;
-  z-index: 4;
-  background: #fff;
-  border-radius: 0 0 22px 22px;
-  box-shadow: 0 8px 10px rgba(0, 0, 0, 0.25);
-}
-.roll-tube {
-  position: absolute;
-  z-index: 3;
-  border-radius: 999px;
-  background: linear-gradient(#dedede, #fff 34%, #f6f6f6 62%, #d2d2d2);
-  box-shadow:
-    inset 0 3px 2px #fff,
-    inset 0 -8px 10px rgba(0, 0, 0, 0.18),
-    0 14px 16px rgba(0, 0, 0, 0.45);
-}
-.roll-end {
-  position: absolute;
-  top: 0;
-  z-index: 5;
+.snow-ball {
+  position: fixed;
+  z-index: 7;
+  width: 148px;
+  height: 148px;
+  margin: -74px 0 0 -74px;
   border-radius: 50%;
-  overflow: hidden;
-  box-shadow: 0 8px 12px rgba(0, 0, 0, 0.35);
+  background:
+    radial-gradient(circle at 30% 28%, #fff 0 12%, transparent 24%),
+    radial-gradient(circle at 72% 64%, rgba(0, 0, 0, 0.16) 0 14%, transparent 28%),
+    radial-gradient(circle at 40% 74%, #fff 0 9%, transparent 20%),
+    radial-gradient(circle at 50% 50%, #f7f7f7 0 42%, #d5d5d5 72%, #c4c4c4 100%);
+  box-shadow:
+    inset -14px -16px 18px rgba(0, 0, 0, 0.28),
+    inset 8px 10px 14px #fff,
+    0 18px 24px rgba(0, 0, 0, 0.5);
+  animation: snow-ball 1.15s ease-in forwards;
 }
-.roll-end svg { display: block; width: 100%; height: 100%; }
+.snow-ball::before,
+.snow-ball::after {
+  content: "";
+  position: absolute;
+  border: 2px solid rgba(0, 0, 0, 0.14);
+  border-radius: 50%;
+}
+.snow-ball::before { inset: 16px 26px 30px 14px; transform: rotate(-16deg); }
+.snow-ball::after { inset: 34px 12px 18px 30px; border-color: rgba(255, 255, 255, 0.75); transform: rotate(22deg); }
+@keyframes snow-crumple {
+  0% { transform: scale(1) rotate(0deg); border-radius: 0; }
+  18% { transform: scale(0.86, 0.72) rotate(-6deg); border-radius: 18px; }
+  40% { transform: scale(0.42) rotate(10deg); border-radius: 34%; }
+  62% { transform: scale(0.16) rotate(-16deg); border-radius: 50%; filter: brightness(1.5); }
+  100% { transform: scale(0.02) rotate(24deg); border-radius: 50%; opacity: 0; }
+}
+@keyframes snow-ball {
+  0%, 34% { transform: scale(0.15); opacity: 0; }
+  52% { transform: scale(0.7) rotate(-12deg); opacity: 1; }
+  70% { transform: scale(1.12, 0.86) rotate(8deg); opacity: 1; }
+  84% { transform: scale(0.92, 1.08) rotate(-8deg); opacity: 1; }
+  100% { transform: scale(0.12) translateY(28px); opacity: 0; }
+}
 
 @media (min-width: 720px) {
   #sheet { padding-top: 28px; }

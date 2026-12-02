@@ -1437,5 +1437,18 @@ window.KLESHNEVAR_CATALOG = {
       ],
       "grouped": true
     }
-  ]
+  ],
+  "board": {
+    "crayfishSizes": [
+      { "id": "M", "label": "M", "price": 1300, "pcs": "30–35 шт/кг" },
+      { "id": "L", "label": "L", "price": 1750, "pcs": "23–25 шт/кг" },
+      { "id": "XL", "label": "XL", "price": 2300, "pcs": "15–18 шт/кг" },
+      { "id": "XXL", "label": "XXL", "price": 2800, "pcs": "10–14 шт/кг" }
+    ],
+    "shrimpPrice": 999,
+    "shrimpSauces": [
+      { "id": "sauce-cream", "title": "Креветки соус вершковий", "price": 1199, "photo": "assets/shrimp-cream.jpg" },
+      { "id": "sauce-tomyum", "title": "Креветка соус Том Ям", "price": 1199, "photo": "assets/shrimp-tomyum.jpg" }
+    ]
+  }
 };

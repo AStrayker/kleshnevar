@@ -28,14 +28,15 @@
     "Пікантний / HOT": "assets/cray-hot.jpg?v=2",
     "Табаско": "assets/cray-tabasco.jpg?v=1",
   };
-  const SIZES = [
+  const board = (window.KLESHNEVAR_CATALOG && window.KLESHNEVAR_CATALOG.board) || {};
+  const SIZES = board.crayfishSizes || [
     { id: "M", label: "M", price: 1300, pcs: "30–35 шт/кг" },
     { id: "L", label: "L", price: 1750, pcs: "23–25 шт/кг" },
     { id: "XL", label: "XL", price: 2300, pcs: "15–18 шт/кг" },
     { id: "XXL", label: "XXL", price: 2800, pcs: "10–14 шт/кг" },
   ];
-  const SHRIMP_PRICE = 999;
-  const SHRIMP_SAUCES = [
+  const SHRIMP_PRICE = board.shrimpPrice || 999;
+  const SHRIMP_SAUCES = board.shrimpSauces || [
     { id: "sauce-cream", title: "Креветки соус вершковий", price: 1199, photo: "assets/shrimp-cream.jpg" },
     { id: "sauce-tomyum", title: "Креветка соус Том Ям", price: 1199, photo: "assets/shrimp-tomyum.jpg" },
   ];

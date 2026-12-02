@@ -40,12 +40,14 @@
       "Пікантний / HOT": "assets/cray-hot.jpg?v=2",
       "Табаско": "assets/cray-tabasco.jpg?v=1",
     };
-    const sizes = [
+    const board = (window.KLESHNEVAR_CATALOG && window.KLESHNEVAR_CATALOG.board) || {};
+    const sizes = board.crayfishSizes || [
       { id: "M", label: "M", price: 1300, pcs: "30–35 шт/кг" },
       { id: "L", label: "L", price: 1750, pcs: "23–25 шт/кг" },
       { id: "XL", label: "XL", price: 2300, pcs: "15–18 шт/кг" },
       { id: "XXL", label: "XXL", price: 2800, pcs: "10–14 шт/кг" },
     ];
+    const shrimpPrice = board.shrimpPrice || 999;
     const catalog = JSON.parse(JSON.stringify((window.KLESHNEVAR_CATALOG && window.KLESHNEVAR_CATALOG.sections) || []));
     return [
       {
@@ -56,7 +58,7 @@
           kind: "shrimp",
           name: "Креветки",
           meta: flavor,
-          price: 999,
+          price: shrimpPrice,
           unit: "кг",
           photo: shrimpPhotos[flavor] || "",
         })).concat([
