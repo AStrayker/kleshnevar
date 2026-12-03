@@ -22,6 +22,14 @@ window.KLESHNEVAR_CATALOG = {
           "photo": "assets/menu/mix-vip.jpg"
         },
         {
+          "id": "lobster-combo",
+          "name": "Комбо с лобстером",
+          "price": 2900,
+          "unit": "порц.",
+          "meta": "порція 1,9 кг",
+          "photo": "assets/menu/lobster-cooked.jpg?v=1"
+        },
+        {
           "id": "mussels-panko",
           "name": "Мідії Панко",
           "price": 275.0,
