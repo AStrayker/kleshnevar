@@ -75,8 +75,11 @@
     }
     .col.left .dish { max-height: 210px; }
     .col.right .dish { display: none; }
-    .col.right .line { margin-top: 4px; }
-    .col.right .stack { margin-top: 2px; }
+    .col.right > h2:not(.extra) { font-size: 34px; }
+    .col.right .line { margin-top: 0; }
+    .col.right .stack { margin-top: 0; }
+    .col.right .meta { margin-top: 0; }
+    .col.right .ings { margin-top: 1px; line-height: 1.05; }
     .col.right h2.extra { margin-top: 2px; }
     .col.right h2::after { margin-top: 3px; }
     .foot { position: relative; display: flex; align-items: center; justify-content: center; }
@@ -200,6 +203,7 @@
         <article class="stack">
           <p class="meta">1,75 кг</p>
           <h3>Комбо с лобстером</h3>
+          <p class="ings">восьминіг малюк, мідія в мушлі 30/40, креветка 20/30, кільця кальмара, лобстер</p>
           <p class="price">2900 грн</p>
         </article>
         <article class="stack">
