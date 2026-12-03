@@ -59,6 +59,15 @@
     .order { color: #fff; font-family: Oswald, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: .16em; }
     .order::after { content: ""; display: inline-block; width: 2px; height: 22px; margin-left: 14px; background: rgba(255,255,255,.7); vertical-align: -4px; }
     .phone { color: #fff; text-decoration: none; font-family: Oswald, sans-serif; font-weight: 700; font-size: 34px; letter-spacing: .04em; }
+    .combo {
+      position: absolute; left: 168px; right: 16px; bottom: 72px; z-index: 5;
+      display: flex; align-items: baseline; justify-content: center; gap: 16px; margin: 0;
+      text-shadow: 0 2px 10px #000, 0 0 2px #000;
+    }
+    .combo b { font-family: Oswald, sans-serif; font-weight: 700; font-size: 30px; letter-spacing: .03em; line-height: 1; }
+    .combo span { font-family: Oswald, sans-serif; font-weight: 500; font-size: 24px; letter-spacing: .08em; }
+    .combo strong { color: var(--hot); font-family: Oswald, sans-serif; font-weight: 700; font-size: 42px; line-height: .86; }
+    .combo strong::after { content: ""; display: block; height: 4px; margin-top: 2px; background: var(--hot); border-radius: 4px; }
   </style>
 </head>
 <body>
@@ -94,6 +103,7 @@
     <div class="sizes" id="sizes"></div>
     <img class="dish" src="6.png" alt="" />
     <div class="qrbox" id="qr"></div>
+    <p class="combo"><b>Комбло с крабом у сирному соусі</b><span>1,8 кг</span><strong>2900 грн</strong></p>
     <footer class="foot">
       <span class="order">ЗАМОВЛЕННЯ</span>
       <a class="phone" href="tel:+380636503959">+380 63 650 39 59</a>
