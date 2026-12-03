@@ -270,23 +270,6 @@
       if (cell.length || row.length) { row.push(cell.trim()); rows.push(row); }
       return rows;
     }
-    function seafoodOnly(text) {
-      const seen = new Set();
-      const names = [];
-      String(text || "").split(/[,;]+/).forEach((part) => {
-        const name = part
-          .replace(/\d+\s*[\\/]\s*\d+/g, " ")
-          .replace(/(?:^|\s)(?:xxl|xl|m|l)(?=\s|$)/gi, " ")
-          .replace(/цілі|чілі/gi, " ")
-          .replace(/\s+/g, " ")
-          .trim();
-        const key = name.toLowerCase();
-        if (!name || seen.has(key)) return;
-        seen.add(key);
-        names.push(name);
-      });
-      return names.join(", ");
-    }
     function apply(rows) {
       const map = {};
       rows.forEach((row) => {
@@ -315,7 +298,7 @@
       });
       document.querySelectorAll("[data-ings]").forEach((el) => {
         const row = map[el.dataset.ings];
-        const next = row ? seafoodOnly(row[5]) : "";
+        const next = row ? String(row[5] || "").trim() : "";
         el.textContent = next;
         el.hidden = !next;
       });
