@@ -74,7 +74,11 @@
       mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 100%);
     }
     .col.left .dish { max-height: 210px; }
-    .col.right .dish { max-height: 188px; object-position: center 30%; }
+    .col.right .dish { display: none; }
+    .col.right .line { margin-top: 4px; }
+    .col.right .stack { margin-top: 2px; }
+    .col.right h2.extra { margin-top: 2px; }
+    .col.right h2::after { margin-top: 3px; }
     .foot { position: relative; display: flex; align-items: center; justify-content: center; }
     .qrbox { position: absolute; left: -26px; bottom: -8px; z-index: 4; background: #fff; padding: 6px; line-height: 0; border-radius: 0 8px 0 0; }
     .qrbox svg { width: 176px; height: 176px; display: block; }
@@ -193,6 +197,11 @@
           <p class="price" data-key="shrimp"></p>
         </article>
         <h2 class="extra">Додатково</h2>
+        <article class="stack">
+          <p class="meta">1,8 кг</p>
+          <h3>Комбо с лобстером</h3>
+          <p class="price">2900 грн</p>
+        </article>
         <article class="stack">
           <p class="meta" data-weight="sauce"></p>
           <h3 data-name="sauce"></h3>
