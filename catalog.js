@@ -26,7 +26,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "Комбо с лобстером",
           "price": 2900,
           "unit": "порц.",
-          "meta": "порція 1,9 кг",
+          "meta": "порція 1,75 кг",
           "photo": "assets/menu/lobster-cooked.jpg?v=1"
         },
         {
