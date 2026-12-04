@@ -89,13 +89,21 @@
     .qrbox svg { width: 176px; height: 176px; display: block; }
     .col.right .qrbox { position: static; align-self: flex-start; width: max-content; margin: 6px 0 0; border-radius: 8px; }
     .foot .combo-card {
-      position: absolute; left: -8px; bottom: -4px; z-index: 4; width: 360px; margin: 0;
-      padding: 8px 12px 6px; text-align: left;
-      background: linear-gradient(90deg, rgba(5,4,3,.94) 0%, rgba(5,4,3,.82) 78%, rgba(5,4,3,0) 100%);
+      position: absolute; left: 0; bottom: 0; z-index: 4; width: 380px; min-height: 210px; margin: 0;
+      padding: 10px 16px 6px; text-align: left; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      background: linear-gradient(to top, rgba(5,4,3,.97) 62%, rgba(5,4,3,.72) 100%);
     }
-    .foot .combo-card .combo { font-size: 26px; line-height: 1.05; }
-    .foot .combo-card .ings { margin-top: 2px; font-size: 15px; line-height: 1.08; }
-    .foot .combo-card .price { font-size: 36px; }
+    .foot .combo-card .combo {
+      font-size: 40px; line-height: .9; letter-spacing: .02em; text-transform: uppercase;
+    }
+    .foot .combo-card .combo::after {
+      content: ""; display: block; width: 78%; height: 5px; margin-top: 6px;
+      background: var(--hot); border-radius: 4px; transform: rotate(-1.4deg); transform-origin: left center;
+    }
+    .foot .combo-card .ings { margin-top: 8px; font-size: 16px; line-height: 1.12; }
+    .foot .combo-card .meta { font-size: 16px; }
+    .foot .combo-card .price { font-size: 44px; }
     .phone { color: #fff; text-decoration: none; font-family: Oswald, sans-serif; font-weight: 600; font-size: 40px; letter-spacing: .04em; }
     .stage.smack { animation: tv-shake .55s linear; }
     @keyframes tv-shake {
@@ -227,9 +235,9 @@
     </main>
     <footer class="foot">
       <article class="stack combo-card">
-        <p class="meta">1,75 кг</p>
-        <h3 class="combo">Комбо с лобстером<br>у сирному соусі</h3>
+        <h3 class="combo">Комбо<br>с лобстером<br>у сирному соусі</h3>
         <p class="ings">восьминіг малюк, мідія в мушлі 30/40, креветка 20/30, кільця кальмара, лобстер</p>
+        <p class="meta">1,75 кг</p>
         <p class="price">2900 грн</p>
       </article>
       <a class="phone" href="tel:+380636503959">+380 63 650 39 59</a>
