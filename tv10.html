@@ -74,22 +74,28 @@
       mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 100%);
     }
     .col.left .dish { max-height: 210px; }
-    .col.left .swap {
-      margin-top: auto;
-      display: flex;
-      align-items: flex-end;
-      gap: 10px;
-      width: calc(100% + 36px);
-      margin-left: -18px;
-      margin-right: -18px;
-      min-height: 0;
-    }
-    .col.left .swap .dish { width: auto; height: 210px; margin: 0; flex: 1 1 auto; min-width: 0; }
-    .col.left .swap .qrbox { position: static; flex: none; border-radius: 8px; }
-    .col.right .dish { max-height: 188px; object-position: center 30%; }
+    .col.right .dish { display: none; }
+    .col.right > h2:not(.extra) { font-size: 32px; }
+    .col.right .line { margin-top: 0; }
+    .col.right .stack { margin-top: 0; }
+    .col.right .meta { margin-top: 0; }
+    .col.right .ings { margin-top: 0; font-size: 16px; line-height: 1.08; }
+    .col.right .combo { font-size: 26px; line-height: 1.05; }
+    .col.right .stack .price { font-size: 36px; }
+    .col.right h2.extra { margin-top: 2px; }
+    .col.right h2::after { margin-top: 3px; }
     .foot { position: relative; display: flex; align-items: center; justify-content: center; }
     .qrbox { position: absolute; left: -26px; bottom: -8px; z-index: 4; background: #fff; padding: 6px; line-height: 0; border-radius: 0 8px 0 0; }
     .qrbox svg { width: 176px; height: 176px; display: block; }
+    .col.right .qrbox { position: static; align-self: flex-start; width: max-content; margin: 6px 0 0; border-radius: 8px; }
+    .foot .combo-card {
+      position: absolute; left: -8px; bottom: -4px; z-index: 4; width: 360px; margin: 0;
+      padding: 8px 12px 6px; text-align: left;
+      background: linear-gradient(90deg, rgba(5,4,3,.94) 0%, rgba(5,4,3,.82) 78%, rgba(5,4,3,0) 100%);
+    }
+    .foot .combo-card .combo { font-size: 26px; line-height: 1.05; }
+    .foot .combo-card .ings { margin-top: 2px; font-size: 15px; line-height: 1.08; }
+    .foot .combo-card .price { font-size: 36px; }
     .phone { color: #fff; text-decoration: none; font-family: Oswald, sans-serif; font-weight: 600; font-size: 40px; letter-spacing: .04em; }
     .stage.smack { animation: tv-shake .55s linear; }
     @keyframes tv-shake {
@@ -171,10 +177,7 @@
           <p class="meta" data-weight="vip"></p>
           <p class="price" data-key="vip"></p>
         </article>
-        <div class="swap">
-          <img class="dish" src="board-mix.jpg" alt="" />
-          <div class="qrbox" id="qr"></div>
-        </div>
+        <img class="dish" src="board-mix.jpg" alt="" />
       </section>
       <section class="col">
         <div class="title-row">
@@ -208,6 +211,7 @@
           <p class="price" data-key="shrimp"></p>
         </article>
         <h2 class="extra">Додатково</h2>
+        <div class="qrbox" id="qr"></div>
         <article class="stack">
           <p class="meta" data-weight="sauce"></p>
           <h3 data-name="sauce"></h3>
@@ -222,6 +226,12 @@
       </section>
     </main>
     <footer class="foot">
+      <article class="stack combo-card">
+        <p class="meta">1,75 кг</p>
+        <h3 class="combo">Комбо с лобстером<br>у сирному соусі</h3>
+        <p class="ings">восьминіг малюк, мідія в мушлі 30/40, креветка 20/30, кільця кальмара, лобстер</p>
+        <p class="price">2900 грн</p>
+      </article>
       <a class="phone" href="tel:+380636503959">+380 63 650 39 59</a>
     </footer>
   </div>
