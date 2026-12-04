@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Клешневар — TV8</title>
+  <title>Клешневар — TV10</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Marck+Script&family=Oswald:wght@500;600;700&family=Rubik+Wet+Paint&display=swap" rel="stylesheet" />
@@ -14,7 +14,7 @@
   <link rel="preload" as="image" href="bat-dizzy.png" />
   <link rel="preload" as="image" href="bat-wake.png" />
   <style>
-    :root { --hot: #ff2a18; --price: #ff2a18; --ink: #090807; }
+    :root { --hot: #ff2a18; --price: #ff2a18; --ink: #090807; --sx: 1; --sy: 1; }
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; background: #050403; color: #fff; font-family: Manrope, system-ui, sans-serif; overflow: hidden; }
     button { font: inherit; color: inherit; cursor: pointer; }
@@ -26,7 +26,7 @@
         radial-gradient(300px 480px at 1300px 50%, rgba(255, 64, 10, .32), transparent 70%),
         radial-gradient(640px 140px at 50% 100%, rgba(90, 28, 8, .55), transparent 72%),
         var(--ink);
-      display: grid; grid-template-rows: 112px minmax(0, 1fr) 72px;
+      display: grid; grid-template-rows: 112px minmax(0, 1fr) 56px;
       padding: 14px 26px 8px;
       user-select: none;
     }
@@ -87,6 +87,12 @@
     .foot { position: relative; display: flex; align-items: center; justify-content: center; }
     .qrbox { position: absolute; left: -26px; bottom: -8px; z-index: 4; background: #fff; padding: 6px; line-height: 0; border-radius: 0 8px 0 0; }
     .qrbox svg { width: 176px; height: 176px; display: block; }
+    .foot .qrbox {
+      left: auto; right: 0; bottom: 0; border-radius: 8px 0 0 0;
+      transform: scale(min(1, calc(var(--sy) / var(--sx))), min(1, calc(var(--sx) / var(--sy))));
+      transform-origin: right bottom;
+    }
+    .foot .qrbox svg { width: 152px; height: 152px; }
     .phone { color: #fff; text-decoration: none; font-family: Oswald, sans-serif; font-weight: 600; font-size: 40px; letter-spacing: .04em; }
     .stage.smack { animation: tv-shake .55s linear; }
     @keyframes tv-shake {
@@ -157,10 +163,10 @@
       <section class="col left">
         <h2>Морські мікси</h2>
         <article class="stack">
-          <h3 data-name="mix"></h3>
-          <p class="ings" data-ings="mix" hidden></p>
-          <p class="meta" data-weight="mix"></p>
-          <p class="price" data-key="mix"></p>
+          <p class="meta">1,75 кг</p>
+          <h3>Комбо з лобстером<br>у сирному соусі</h3>
+          <p class="ings">восьминіг малюк, мідія в мушлі 30/40, креветка 20/30, кільця кальмара, лобстер</p>
+          <p class="price">2900 грн</p>
         </article>
         <article class="stack">
           <h3 data-name="vip"></h3>
@@ -168,7 +174,12 @@
           <p class="meta" data-weight="vip"></p>
           <p class="price" data-key="vip"></p>
         </article>
-        <img class="dish" src="board-mix.jpg" alt="" />
+        <article class="stack">
+          <h3 data-name="mix"></h3>
+          <p class="ings" data-ings="mix" hidden></p>
+          <p class="meta" data-weight="mix"></p>
+          <p class="price" data-key="mix"></p>
+        </article>
       </section>
       <section class="col">
         <div class="title-row">
@@ -202,12 +213,6 @@
           <p class="price" data-key="shrimp"></p>
         </article>
         <h2 class="extra">Додатково</h2>
-        <article class="stack">
-          <p class="meta">1,75 кг</p>
-          <h3 class="combo">Комбо с лобстером<br>у сирному соусі</h3>
-          <p class="ings">восьминіг малюк, мідія в мушлі 30/40, креветка 20/30, кільця кальмара, лобстер</p>
-          <p class="price">2900 грн</p>
-        </article>
         <article class="stack">
           <p class="meta" data-weight="sauce"></p>
           <h3 data-name="sauce"></h3>
@@ -310,6 +315,13 @@
       });
       const flavor = map.cream || map.classic;
       document.getElementById("kgBadge").textContent = flavor ? weightOf(flavor[2]) : "";
+      const mixes = document.querySelector(".col.left");
+      [...mixes.querySelectorAll(":scope > article.stack")]
+        .sort((a, b) => {
+          const num = (el) => parseInt((el.querySelector(".price").textContent || "").replace(/\D/g, ""), 10) || 0;
+          return num(b) - num(a);
+        })
+        .forEach((el) => mixes.appendChild(el));
     }
     let shown = "";
     function pull() {
@@ -347,7 +359,8 @@
       const link = location.protocol.startsWith("http") ? new URL("/list.html", location.href).href : new URL("list.html", location.href).href;
       qr.addData(link);
       qr.make();
-      document.getElementById("qr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+      const svg = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+      document.querySelectorAll(".qrbox").forEach((box) => { box.innerHTML = svg; });
     };
     document.body.appendChild(qrLib);
 
@@ -620,7 +633,7 @@
 
     const fxBase = (new URLSearchParams(location.search).get("bot") || "https://kleshnevartelegrambot-production.up.railway.app").replace(/\/$/, "");
     let fxAfter = 0;
-    try { fxAfter = Number(sessionStorage.getItem("tv8-fx") || 0) || 0; } catch (err) {}
+    try { fxAfter = Number(sessionStorage.getItem("tv10-fx") || 0) || 0; } catch (err) {}
     let fxBusy = false;
     function pollFx() {
       if (fxBusy) return;
@@ -636,7 +649,7 @@
           const cursor = Number(data.cursor || 0);
           if (cursor > fxAfter) {
             fxAfter = cursor;
-            try { sessionStorage.setItem("tv8-fx", String(fxAfter)); } catch (err) {}
+            try { sessionStorage.setItem("tv10-fx", String(fxAfter)); } catch (err) {}
           }
         })
         .catch(() => {})
