@@ -14,7 +14,7 @@
   <link rel="preload" as="image" href="bat-dizzy.png" />
   <link rel="preload" as="image" href="bat-wake.png" />
   <style>
-    :root { --hot: #ff2a18; --price: #ff2a18; --ink: #090807; }
+    :root { --hot: #ff2a18; --price: #ff2a18; --ink: #090807; --sx: 1; --sy: 1; }
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; background: #050403; color: #fff; font-family: Manrope, system-ui, sans-serif; overflow: hidden; }
     button { font: inherit; color: inherit; cursor: pointer; }
@@ -90,6 +90,8 @@
     .col.right .qrbox {
       position: static; align-self: flex-start; width: max-content; margin: 8px 0 0; flex: none;
       border-radius: 8px; z-index: auto;
+      transform: scale(min(1, calc(var(--sy) / var(--sx))), min(1, calc(var(--sx) / var(--sy))));
+      transform-origin: left top;
     }
     .col.right .qrbox svg { width: 124px; height: 124px; }
     .phone { color: #fff; text-decoration: none; font-family: Oswald, sans-serif; font-weight: 600; font-size: 40px; letter-spacing: .04em; }
@@ -162,10 +164,10 @@
       <section class="col left">
         <h2>Морські мікси</h2>
         <article class="stack">
-          <h3 data-name="mix"></h3>
-          <p class="ings" data-ings="mix" hidden></p>
-          <p class="meta" data-weight="mix"></p>
-          <p class="price" data-key="mix"></p>
+          <p class="meta">1,75 кг</p>
+          <h3>Комбо с лобстером<br>у сирному соусі</h3>
+          <p class="ings">восьминіг малюк, мідія в мушлі 30/40, креветка 20/30, кільця кальмара, лобстер</p>
+          <p class="price">2900 грн</p>
         </article>
         <article class="stack">
           <h3 data-name="vip"></h3>
@@ -174,10 +176,10 @@
           <p class="price" data-key="vip"></p>
         </article>
         <article class="stack">
-          <p class="meta">1,75 кг</p>
-          <h3>Комбо с лобстером<br>у сирному соусі</h3>
-          <p class="ings">восьминіг малюк, мідія в мушлі 30/40, креветка 20/30, кільця кальмара, лобстер</p>
-          <p class="price">2900 грн</p>
+          <h3 data-name="mix"></h3>
+          <p class="ings" data-ings="mix" hidden></p>
+          <p class="meta" data-weight="mix"></p>
+          <p class="price" data-key="mix"></p>
         </article>
       </section>
       <section class="col">
@@ -314,6 +316,13 @@
       });
       const flavor = map.cream || map.classic;
       document.getElementById("kgBadge").textContent = flavor ? weightOf(flavor[2]) : "";
+      const mixes = document.querySelector(".col.left");
+      [...mixes.querySelectorAll(":scope > article.stack")]
+        .sort((a, b) => {
+          const num = (el) => parseInt((el.querySelector(".price").textContent || "").replace(/\D/g, ""), 10) || 0;
+          return num(b) - num(a);
+        })
+        .forEach((el) => mixes.appendChild(el));
     }
     let shown = "";
     function pull() {
