@@ -54,17 +54,6 @@
     .kg:empty { display: none; }
     .stack { margin-top: 8px; }
     .col.left h3 { font-size: 24px; line-height: 1.05; }
-    .mix-photo { position: relative; flex: 1 1 auto; min-height: 168px; margin: 6px -18px 0; overflow: hidden; }
-    .mix-photo .dish { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; margin: 0; }
-    .mix-photo .combo-card {
-      position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; margin: 0;
-      padding: 8px 14px 10px 18px;
-      background: #100c0a;
-    }
-    .mix-photo .combo-card h3 { font-size: 24px; line-height: 1.05; }
-    .mix-photo .combo-card .ings { margin-top: 2px; font-size: 14px; line-height: 1.12; }
-    .mix-photo .combo-card .meta { font-size: 16px; }
-    .mix-photo .combo-card .price { font-size: 44px; }
     .line { margin-top: 10px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
     .line h3 { white-space: nowrap; font-size: 29px; }
     .line .price { font-size: 40px; }
@@ -99,11 +88,13 @@
     .qrbox { position: absolute; left: -26px; bottom: -8px; z-index: 4; background: #fff; padding: 6px; line-height: 0; border-radius: 0 8px 0 0; }
     .qrbox svg { width: 176px; height: 176px; display: block; }
     .col.right .qrbox {
-      position: static; align-self: flex-start; width: max-content; margin: 10px 0 0; flex: none;
+      position: static; align-self: flex-start; width: max-content; margin: 12px 0 0; flex: none;
       border-radius: 8px; z-index: auto;
+      transform: scaleY(calc(var(--sx) / var(--sy)));
+      transform-origin: left bottom;
     }
     .col.right { overflow: visible; }
-    .col.right .qrbox svg { width: 148px; height: 148px; }
+    .col.right .qrbox svg { width: 176px; height: 176px; }
     .phone { color: #fff; text-decoration: none; font-family: Oswald, sans-serif; font-weight: 600; font-size: 40px; letter-spacing: .04em; }
     .stage.smack { animation: tv-shake .55s linear; }
     @keyframes tv-shake {
@@ -185,15 +176,13 @@
           <p class="meta" data-weight="vip"></p>
           <p class="price" data-key="vip"></p>
         </article>
-        <div class="mix-photo">
-          <img class="dish" src="board-mix.jpg" alt="" />
-          <article class="stack combo-card">
-            <p class="meta">1,75 кг</p>
-            <h3>Комбо с лобстером<br>у сирному соусі</h3>
-            <p class="ings">восьминіг малюк, мідія в мушлі 30/40, креветка 20/30, кільця кальмара, лобстер</p>
-            <p class="price">2900 грн</p>
-          </article>
-        </div>
+        <article class="stack">
+          <p class="meta">1,75 кг</p>
+          <h3>Комбо с лобстером<br>у сирному соусі</h3>
+          <p class="ings">восьминіг малюк, мідія в мушлі 30/40, креветка 20/30, кільця кальмара, лобстер</p>
+          <p class="price">2900 грн</p>
+        </article>
+        <img class="dish" src="board-mix.jpg" alt="" />
       </section>
       <section class="col">
         <div class="title-row">
