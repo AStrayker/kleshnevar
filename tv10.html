@@ -87,13 +87,12 @@
     .foot { position: relative; display: flex; align-items: center; justify-content: center; }
     .qrbox { position: absolute; left: -26px; bottom: -8px; z-index: 4; background: #fff; padding: 6px; line-height: 0; border-radius: 0 8px 0 0; }
     .qrbox svg { width: 176px; height: 176px; display: block; }
-    .col.right .qrbox {
-      position: static; align-self: flex-start; width: max-content; margin: 8px 0 0; flex: none;
-      border-radius: 8px; z-index: auto;
+    .foot .qrbox {
+      left: auto; right: 0; bottom: 0; border-radius: 8px 0 0 0;
       transform: scale(min(1, calc(var(--sy) / var(--sx))), min(1, calc(var(--sx) / var(--sy))));
-      transform-origin: left top;
+      transform-origin: right bottom;
     }
-    .col.right .qrbox svg { width: 124px; height: 124px; }
+    .foot .qrbox svg { width: 152px; height: 152px; }
     .phone { color: #fff; text-decoration: none; font-family: Oswald, sans-serif; font-weight: 600; font-size: 40px; letter-spacing: .04em; }
     .stage.smack { animation: tv-shake .55s linear; }
     @keyframes tv-shake {
@@ -224,11 +223,11 @@
           <h3 data-name="sauceyum"></h3>
           <p class="price" data-key="sauceyum"></p>
         </article>
-        <div class="qrbox" id="qrSide"></div>
         <img class="dish" src="board-panko.jpg" alt="" />
       </section>
     </main>
     <footer class="foot">
+      <div class="qrbox" id="qr"></div>
       <a class="phone" href="tel:+380636503959">+380 63 650 39 59</a>
     </footer>
   </div>
