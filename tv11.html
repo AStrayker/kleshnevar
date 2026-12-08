@@ -125,7 +125,7 @@
     const sizesEl = document.getElementById("sizes");
     const lowEl = document.getElementById("low");
     const noteEl = document.getElementById("note");
-    const LOW = [["M", "800"], ["L", "1100"]];
+    const LOW = [["M", "800", "14-15 шт"], ["L", "1100", "16-17 шт"]];
     function chunks(value) {
       return String(value || "").split(/[,;/|]+/).map((part) => part.trim()).filter((part) => part && part !== "-" && part !== "—");
     }
@@ -143,31 +143,20 @@
       if (!text) return "";
       return /шт/i.test(text) ? text : text + " шт";
     }
-    function halfCount(text) {
-      const body = String(text || "").replace(/шт/gi, "").trim();
-      if (!body) return "";
-      const halved = body.replace(/\d+(?:[.,]\d+)?/g, (num) => {
-        const value = Math.round((Number(num.replace(",", ".")) / 2) * 10) / 10;
-        if (!Number.isFinite(value)) return num;
-        return Number.isInteger(value) ? String(value) : String(value).replace(".", ",");
-      });
-      return halved + " шт";
-    }
     function withTabasco(rows) {
       if (rows.some((row) => /табаско/i.test(row[0] || ""))) return rows;
       const sample = rows.find((row) => /рак/i.test(row[0] || "") && !/0[.,]\s*5/.test(row[2] || "")) || FALLBACK[0];
       return rows.concat([["Раки в соусі табаско", sample[1], sample[2], sample[3], sample[4] || ""]]);
     }
-    function paintLow(sizes, counts) {
+    function paintLow() {
       lowEl.replaceChildren();
-      LOW.forEach(([size, price]) => {
-        const at = (sizes || []).findIndex((item) => item.toLowerCase() === size.toLowerCase());
+      LOW.forEach(([size, price, pieces]) => {
         const card = document.createElement("article");
         card.className = "size";
         const mark = document.createElement("b");
         mark.textContent = size;
         const count = document.createElement("span");
-        count.textContent = halfCount(piecesOf(size, at < 0 ? [] : counts, at));
+        count.textContent = pieces;
         const strong = document.createElement("strong");
         strong.textContent = price + " грн";
         card.append(mark, count, strong);
@@ -184,7 +173,7 @@
       });
       flavorsEl.replaceChildren();
       sizesEl.replaceChildren();
-      if (!groups.length) { paintLow([], []); return; }
+      if (!groups.length) { paintLow(); return; }
       const full = groups[0].find((row) => !/0[.,]\s*5/.test(row[2])) || groups[0][0];
       const sizes = chunks(full[1]);
       const prices = numsOf(full[3]);
@@ -211,7 +200,7 @@
         card.append(mark, count, price);
         sizesEl.appendChild(card);
       });
-      paintLow(sizes, counts);
+      paintLow();
     }
     function parseCsv(text) {
       const rows = [];
