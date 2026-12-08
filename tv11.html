@@ -58,10 +58,12 @@
     .qrbox { position: absolute; left: 0; bottom: 0; z-index: 6; background: #fff; padding: 6px; line-height: 0; border-radius: 0 10px 0 0; }
     .qrbox svg { width: 148px; height: 148px; display: block; }
     .low {
-      position: absolute; z-index: 4; left: 168px; right: 24px; bottom: 146px;
+      position: absolute; z-index: 4; left: 168px; right: 24px; bottom: 92px;
       display: grid; grid-template-columns: 1fr 1fr; text-align: center;
       padding: 10px 8px 2px;
     }
+    .low .name { margin: 0 0 4px; color: #fff; font-family: Oswald, sans-serif; font-weight: 700; font-size: 32px; line-height: 1; }
+    .low .name::after { content: ""; display: block; height: 4px; margin: 4px 18% 0; background: var(--hot); border-radius: 4px; transform: rotate(-2deg); }
     .low .size b { font-size: 58px; }
     .low .size span { margin-top: 4px; font-size: 22px; }
     .low .size strong { margin-top: 2px; font-size: 52px; }
@@ -125,7 +127,7 @@
     const sizesEl = document.getElementById("sizes");
     const lowEl = document.getElementById("low");
     const noteEl = document.getElementById("note");
-    const LOW = [["M", "800", "14-15 шт"], ["L", "1100", "16-17 шт"]];
+    const LOW = [["M", "800", "14-15 шт", "Вершкові"], ["L", "1100", "16-17 шт", "Класика"]];
     function chunks(value) {
       return String(value || "").split(/[,;/|]+/).map((part) => part.trim()).filter((part) => part && part !== "-" && part !== "—");
     }
@@ -150,16 +152,19 @@
     }
     function paintLow() {
       lowEl.replaceChildren();
-      LOW.forEach(([size, price, pieces]) => {
+      LOW.forEach(([size, price, pieces, name]) => {
         const card = document.createElement("article");
         card.className = "size";
+        const flavor = document.createElement("p");
+        flavor.className = "name";
+        flavor.textContent = name;
         const mark = document.createElement("b");
         mark.textContent = size;
         const count = document.createElement("span");
         count.textContent = pieces;
         const strong = document.createElement("strong");
         strong.textContent = price + " грн";
-        card.append(mark, count, strong);
+        card.append(flavor, mark, count, strong);
         lowEl.appendChild(card);
       });
     }
