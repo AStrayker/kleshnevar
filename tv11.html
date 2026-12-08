@@ -56,10 +56,10 @@
     .qrbox { position: absolute; left: 0; bottom: 0; z-index: 6; background: #fff; padding: 6px; line-height: 0; border-radius: 0 10px 0 0; }
     .qrbox svg { width: 148px; height: 148px; display: block; }
     .low {
-      position: absolute; z-index: 4; left: 176px; right: 18px; bottom: 50px;
+      position: absolute; z-index: 4; left: 168px; right: 24px; bottom: 146px;
       display: grid; grid-template-columns: 1fr 1fr; text-align: center;
-      padding: 28px 8px 6px;
-      background: linear-gradient(to top, rgba(5, 4, 3, .94) 42%, rgba(5, 4, 3, .72) 68%, transparent);
+      padding: 10px 8px 2px;
+      background: linear-gradient(to top, rgba(5, 4, 3, .9) 36%, rgba(5, 4, 3, .55) 72%, transparent);
     }
     .low .size b { font-size: 58px; }
     .low .size span { margin-top: 4px; font-size: 22px; }
@@ -141,21 +141,34 @@
       if (!text) return "";
       return /шт/i.test(text) ? text : text + " шт";
     }
+    function halfCount(text) {
+      const body = String(text || "").replace(/шт/gi, "").trim();
+      if (!body) return "";
+      const halved = body.replace(/\d+(?:[.,]\d+)?/g, (num) => {
+        const value = Math.round((Number(num.replace(",", ".")) / 2) * 10) / 10;
+        if (!Number.isFinite(value)) return num;
+        return Number.isInteger(value) ? String(value) : String(value).replace(".", ",");
+      });
+      return halved + " шт";
+    }
     function withTabasco(rows) {
       if (rows.some((row) => /табаско/i.test(row[0] || ""))) return rows;
       const sample = rows.find((row) => /рак/i.test(row[0] || "") && !/0[.,]\s*5/.test(row[2] || "")) || FALLBACK[0];
       return rows.concat([["Раки в соусі табаско", sample[1], sample[2], sample[3], sample[4] || ""]]);
     }
-    function paintLow() {
+    function paintLow(sizes, counts) {
       lowEl.replaceChildren();
       LOW.forEach(([size, price]) => {
+        const at = (sizes || []).findIndex((item) => item.toLowerCase() === size.toLowerCase());
         const card = document.createElement("article");
         card.className = "size";
         const mark = document.createElement("b");
         mark.textContent = size;
+        const count = document.createElement("span");
+        count.textContent = halfCount(piecesOf(size, at < 0 ? [] : counts, at));
         const strong = document.createElement("strong");
         strong.textContent = price + " грн";
-        card.append(mark, strong);
+        card.append(mark, count, strong);
         lowEl.appendChild(card);
       });
     }
@@ -169,7 +182,7 @@
       });
       flavorsEl.replaceChildren();
       sizesEl.replaceChildren();
-      if (!groups.length) { paintLow(); return; }
+      if (!groups.length) { paintLow([], []); return; }
       const full = groups[0].find((row) => !/0[.,]\s*5/.test(row[2])) || groups[0][0];
       const sizes = chunks(full[1]);
       const prices = numsOf(full[3]);
@@ -196,7 +209,7 @@
         card.append(mark, count, price);
         sizesEl.appendChild(card);
       });
-      paintLow();
+      paintLow(sizes, counts);
     }
     function parseCsv(text) {
       const rows = [];
