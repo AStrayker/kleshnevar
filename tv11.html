@@ -127,7 +127,7 @@
     const sizesEl = document.getElementById("sizes");
     const lowEl = document.getElementById("low");
     const noteEl = document.getElementById("note");
-    const LOW = [["M", "800", "15-17 шт", "Вершкові"], ["L", "1100", "11-12 шт", "Класика"]];
+    const LOW = [["M", "800", "Вершкові"], ["L", "1100", "Класика"]];
     function chunks(value) {
       return String(value || "").split(/[,;/|]+/).map((part) => part.trim()).filter((part) => part && part !== "-" && part !== "—");
     }
@@ -152,7 +152,7 @@
     }
     function paintLow() {
       lowEl.replaceChildren();
-      LOW.forEach(([size, price, pieces, name]) => {
+      LOW.forEach(([size, price, name]) => {
         const card = document.createElement("article");
         card.className = "size";
         const flavor = document.createElement("p");
@@ -160,11 +160,9 @@
         flavor.textContent = name;
         const mark = document.createElement("b");
         mark.textContent = size;
-        const count = document.createElement("span");
-        count.textContent = pieces;
         const strong = document.createElement("strong");
         strong.textContent = price + " грн";
-        card.append(flavor, mark, count, strong);
+        card.append(flavor, mark, strong);
         lowEl.appendChild(card);
       });
     }
