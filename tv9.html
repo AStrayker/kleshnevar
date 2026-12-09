@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Клешневар — TV9</title>
+  <title>Клешневар — TV12</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Marck+Script&family=Oswald:wght@500;600;700&family=Rubik+Wet+Paint&display=swap" rel="stylesheet" />
   <style>
-    :root { --hot: #ff2a18; --ink: #090807; }
+    :root { --hot: #ff2a18; --gold: #ff2a18; --line: #ff2a18; --ink: #090807; }
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; background: #050403; color: #fff; font-family: Manrope, system-ui, sans-serif; overflow: hidden; }
     button { font: inherit; color: inherit; cursor: pointer; }
@@ -20,10 +20,12 @@
         radial-gradient(280px 640px at 1320px 50%, rgba(255, 56, 8, .4), transparent 70%),
         radial-gradient(520px 120px at 50% 100%, rgba(120, 32, 6, .45), transparent 72%),
         var(--ink);
-      display: grid; grid-template-rows: 78px auto auto auto auto auto minmax(220px, 1fr);
+      display: grid;
+      grid-template-rows: 78px auto auto auto auto auto auto auto auto minmax(150px, 1fr);
       padding: 6px 22px 0;
       user-select: none;
     }
+    .head, .pick, .flavors, .band, .sizes, .half, .any { position: relative; z-index: 4; }
     .head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
     .badge { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .badge.right { justify-content: flex-end; }
@@ -34,31 +36,49 @@
     .word { border: 0; background: transparent; padding: 0; font-family: "Rubik Wet Paint", system-ui, sans-serif; font-size: 52px; line-height: .8; color: var(--hot); text-shadow: 0 2px 0 #7a0c08; }
     .navline { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 4px; color: #f4f4f4; font-family: Oswald, sans-serif; font-weight: 500; font-size: 15px; letter-spacing: .22em; }
     .navline i { display: block; height: 2px; width: 48px; background: var(--hot); font-style: normal; }
-    .raki { position: relative; z-index: 1; margin: 0; text-align: center; color: #fff; font-family: Oswald, sans-serif; font-weight: 700; font-size: 82px; line-height: .82; letter-spacing: .14em; }
+    .raki { position: relative; z-index: 4; margin: 0; text-align: center; color: #fff; font-family: Oswald, sans-serif; font-weight: 700; font-size: 82px; line-height: .82; letter-spacing: .14em; }
     .raki::before { content: ""; position: absolute; z-index: -1; left: 16%; right: 16%; top: 54%; height: 14px; background: var(--hot); border-radius: 8px; transform: rotate(-1.6deg); }
     .pick { margin: 0; text-align: center; color: #fff; font-family: Oswald, sans-serif; font-weight: 500; font-size: 20px; line-height: 1; letter-spacing: .2em; }
-    .flavors { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; margin: 6px -16px 10px; }
-    .pill { position: relative; flex: 0 0 auto; border: 0; padding: 0 0 12px; text-align: center; color: #fff; font-family: Oswald, sans-serif; font-weight: 700; font-size: 56px; line-height: 1; white-space: nowrap; }
-    .flavors[data-count="6"] .pill { font-size: 38px; padding-bottom: 10px; }
-    .pill::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: 0; height: 4px; background: var(--hot); border-radius: 4px; transform: rotate(-2deg); }
-    .note { margin: 6px 0 0; text-align: center; color: var(--hot); font-family: Oswald, sans-serif; font-weight: 500; font-size: 18px; line-height: 1; letter-spacing: .16em; }
-    .sizes { position: relative; z-index: 2; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 2px 0 -18px; text-align: center; }
-    .size b { display: block; color: #fff; font-family: Oswald, sans-serif; font-weight: 700; font-size: 71px; line-height: .82; letter-spacing: .01em; text-shadow: 0 3px 0 rgba(0,0,0,.45); }
-    .size span { display: block; margin-top: 8px; color: #fff; font-weight: 800; font-size: 28px; line-height: 1; }
-    .size strong { display: inline-block; margin-top: 6px; color: var(--hot); font-family: Oswald, sans-serif; font-weight: 700; font-size: 64px; line-height: .86; white-space: nowrap; text-shadow: 0.7px 0 0 var(--hot), -0.7px 0 0 var(--hot), 0 0.7px 0 var(--hot); }
-    .size strong::after { content: ""; display: block; height: 5px; margin-top: 3px; background: var(--hot); border-radius: 4px; transform: rotate(-1.5deg); }
-    .dish {
-      width: calc(100% + 44px); height: 100%; margin: 0 -22px; min-height: 0; display: block;
-      object-fit: cover; object-position: center 42%;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 100%);
-      mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 100%);
+    .flavors { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 8px; margin: 6px 0 2px; }
+    .pill {
+      position: relative; flex: 1 1 auto; min-width: 0;
+      border: 2px solid var(--hot); border-radius: 12px;
+      padding: 4px 8px 10px; text-align: center; color: #fff;
+      font-family: Oswald, sans-serif; font-weight: 700; font-size: 56px; line-height: 1; white-space: nowrap;
     }
-    .qrbox { position: absolute; left: 0; bottom: 0; z-index: 4; background: #fff; padding: 6px; line-height: 0; border-radius: 0 10px 0 0; }
+    .flavors[data-count="6"] .pill { font-size: 38px; padding: 4px 6px 10px; }
+    .pill::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: 5px; height: 4px; background: var(--hot); border-radius: 4px; transform: rotate(-2deg); }
+    .band { display: flex; align-items: center; gap: 14px; margin: 8px 4px 0; color: #fff; font-family: Oswald, sans-serif; font-weight: 700; font-size: 26px; line-height: 1; letter-spacing: .14em; }
+    .band::before, .band::after { content: ""; height: 2px; flex: 1; background: rgba(255,255,255,.9); }
+    .sizes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 4px 0 0; text-align: center; }
+    .size { border-right: 1px solid rgba(255,255,255,.38); }
+    .size:last-child { border-right: 0; }
+    .size b { display: block; color: #fff; font-family: Oswald, sans-serif; font-weight: 700; font-size: 52px; line-height: .86; letter-spacing: .02em; }
+    .size span { display: block; margin-top: 2px; color: #fff; font-weight: 800; font-size: 20px; line-height: 1; }
+    .size strong { display: inline-block; margin-top: 2px; color: var(--gold); font-family: Oswald, sans-serif; font-weight: 700; font-size: 46px; line-height: .9; white-space: nowrap; }
+    .size strong::after { content: ""; display: block; height: 5px; margin-top: 2px; background: var(--hot); border-radius: 4px; transform: rotate(-1.5deg); }
+    .half { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 6px 28px 0; }
+    .offer {
+      display: flex; align-items: baseline; justify-content: center; gap: 12px;
+      border: 2px solid var(--line); border-radius: 16px; padding: 6px 12px 8px;
+    }
+    .offer b { color: #fff; font-family: Oswald, sans-serif; font-weight: 700; font-size: 42px; line-height: 1; }
+    .offer i { color: #fff; font-style: normal; font-family: Oswald, sans-serif; font-weight: 600; font-size: 28px; line-height: 1; }
+    .offer strong { color: var(--gold); font-family: Oswald, sans-serif; font-weight: 700; font-size: 42px; line-height: 1; white-space: nowrap; }
+    .any { margin: 6px 0 0; text-align: center; color: #fff; font-family: Oswald, sans-serif; font-weight: 500; font-size: 16px; line-height: 1; letter-spacing: .2em; }
+    .dish {
+      width: calc(100% + 44px); height: 100%; margin: 6px -22px 0; min-height: 0; display: block;
+      object-fit: cover; object-position: center 62%;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18%, #000 78%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0, #000 18%, #000 78%, transparent 100%);
+    }
+    .qrbox { position: absolute; left: 0; bottom: 0; z-index: 6; background: #fff; padding: 6px; line-height: 0; border-radius: 0 10px 0 0; }
     .qrbox svg { width: 148px; height: 148px; display: block; }
-    .foot { position: absolute; left: 0; right: 0; bottom: 6px; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 14px; }
-    .order { color: #fff; font-family: Oswald, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: .16em; }
-    .order::after { content: ""; display: inline-block; width: 2px; height: 22px; margin-left: 14px; background: rgba(255,255,255,.7); vertical-align: -4px; }
-    .phone { color: #fff; text-decoration: none; font-family: Oswald, sans-serif; font-weight: 700; font-size: 34px; letter-spacing: .04em; }
+    .foot { position: absolute; left: 0; right: 0; bottom: 8px; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 12px; }
+    .call { width: 34px; height: 34px; flex: none; }
+    .order { color: #fff; font-family: Oswald, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: .14em; }
+    .order::after { content: ""; display: inline-block; width: 2px; height: 22px; margin-left: 12px; background: rgba(255,255,255,.75); vertical-align: -4px; }
+    .phone { color: var(--gold); text-decoration: none; font-family: Oswald, sans-serif; font-weight: 700; font-size: 32px; letter-spacing: .03em; }
   </style>
 </head>
 <body>
@@ -90,11 +110,18 @@
     <h1 class="raki">РАКИ</h1>
     <p class="pick">ОБЕРИ РОЗМІР ТА СМАК</p>
     <div class="flavors" id="flavors"></div>
-    <p class="note" id="note"></p>
+    <p class="band" id="kilo">ПОРЦІЇ 1 КГ</p>
     <div class="sizes" id="sizes"></div>
+    <p class="band">ПОРЦІЇ 500 Г</p>
+    <div class="half" id="half"></div>
+    <p class="any">ДЛЯ БУДЬ-ЯКОГО СМАКУ</p>
     <img class="dish" src="6.png" alt="" />
     <div class="qrbox" id="qr"></div>
     <footer class="foot">
+      <svg class="call" viewBox="0 0 34 34" aria-hidden="true">
+        <circle cx="17" cy="17" r="15" fill="none" stroke="#ff7a32" stroke-width="2"/>
+        <path d="M12.2 10.6c.4-.8 1.3-1 2-.6l1.5.9c.6.4.8 1.2.5 1.9l-.7 1.4a1 1 0 0 0 .1 1.1c.5.6 1.1 1.2 1.8 1.7.6.4 1.4.4 1.9-.1l1.2-.9c.6-.5 1.5-.4 2 .2l1 1.4c.5.7.4 1.6-.2 2.1l-1.1.9c-.8.6-1.8.8-2.8.5-2.2-.7-4.2-2.2-5.8-4.1-1.6-1.9-2.6-4.1-2.8-6.2-.1-.9.2-1.8.8-2.2z" fill="#ff7a32"/>
+      </svg>
       <span class="order">ЗАМОВЛЕННЯ</span>
       <a class="phone" href="tel:+380636503959">+380 63 650 39 59</a>
     </footer>
@@ -109,15 +136,18 @@
       ["Раки томатні", "M, L, XL, XXL", "1 кг", "1300, 1750, 2300, 2800", ""],
       ["Раки пікантні/HOT", "M, L, XL, XXL", "1 кг", "1300, 1750, 2300, 2800", ""]
     ];
+    const HALF = [["M", "750"], ["L", "1100"]];
     const flavorsEl = document.getElementById("flavors");
     const sizesEl = document.getElementById("sizes");
-    const noteEl = document.getElementById("note");
+    const halfEl = document.getElementById("half");
+    const kiloEl = document.getElementById("kilo");
     function chunks(value) {
       return String(value || "").split(/[,;/|]+/).map((part) => part.trim()).filter((part) => part && part !== "-" && part !== "—");
     }
     function titleOf(name) {
       let text = name.replace(/^раки\s+/i, "").trim().replace(/\s*\/\s*/g, " / ");
       if (/^bbq$/i.test(text)) return "BBQ";
+      if (/томат/i.test(text)) return "Томати";
       return text.charAt(0).toUpperCase() + text.slice(1);
     }
     function numsOf(value) {
@@ -128,6 +158,21 @@
       text = text.trim();
       if (!text) return "";
       return /шт/i.test(text) ? text : text + " шт";
+    }
+    function paintHalf() {
+      halfEl.replaceChildren();
+      HALF.forEach(([size, price]) => {
+        const card = document.createElement("article");
+        card.className = "offer";
+        const mark = document.createElement("b");
+        mark.textContent = size;
+        const dash = document.createElement("i");
+        dash.textContent = "—";
+        const strong = document.createElement("strong");
+        strong.textContent = price + " грн";
+        card.append(mark, dash, strong);
+        halfEl.appendChild(card);
+      });
     }
     function withTabasco(rows) {
       if (rows.some((row) => /табаско/i.test(row[0] || ""))) return rows;
@@ -144,6 +189,7 @@
       });
       flavorsEl.replaceChildren();
       sizesEl.replaceChildren();
+      paintHalf();
       if (!groups.length) return;
       const full = groups[0].find((row) => !/0[.,]\s*5/.test(row[2])) || groups[0][0];
       const sizes = chunks(full[1]);
@@ -158,7 +204,7 @@
       });
       flavorsEl.dataset.count = String(groups.length);
       const weight = String(full[2] || "1 кг").toUpperCase();
-      noteEl.textContent = "ЦІНИ ЗА " + weight + " ДЛЯ БУДЬ-ЯКОГО СМАКУ";
+      kiloEl.textContent = "ПОРЦІЇ " + weight;
       sizes.forEach((size, i) => {
         const card = document.createElement("article");
         card.className = "size";
