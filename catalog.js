@@ -342,14 +342,14 @@ window.KLESHNEVAR_CATALOG = {
     {
       "id": "vitryna",
       "title": "Вітрина",
-      "note": "Риба та морепродукти на вагу — за 100 г. Снеки — за упаковку.",
+      "note": "Риба — шматок 100–150 г, ціна за 100 г. Снеки — за упаковку.",
       "items": [
         {
           "id": "p-44",
-          "name": "Коса копчена",
-          "price": 58.0,
-          "unit": "шт",
-          "meta": "упаковка",
+          "name": "Коса копчена «Сироїжка»",
+          "price": 50,
+          "unit": "100 г",
+          "meta": "100-150 гр",
           "photo": "assets/menu/cheese-braid.jpg?v=3",
           "group": "Сир"
         },
@@ -777,15 +777,6 @@ window.KLESHNEVAR_CATALOG = {
           "group": "Морепродукти"
         },
         {
-          "id": "p-92",
-          "name": "Лящ х/к пласт",
-          "price": 39.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-bream.jpg?v=3",
-          "group": "Риба"
-        },
-        {
           "id": "p-93",
           "name": "Мідія ТОМ ЯМ",
           "price": 58.0,
@@ -1011,240 +1002,6 @@ window.KLESHNEVAR_CATALOG = {
           "group": "Морепродукти"
         },
         {
-          "id": "p-145",
-          "name": "Мойва х/к",
-          "price": 41.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-capelin.jpg?v=3",
-          "group": "Риба"
-        },
-        {
-          "id": "p-146",
-          "name": "Салака х/к",
-          "price": 25.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-herring.jpg?v=3",
-          "group": "Риба"
-        },
-        {
-          "id": "p-147",
-          "name": "Лящ стейк х/к",
-          "price": 51.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-bream-steak.jpg?v=3",
-          "group": "Риба"
-        },
-        {
-          "id": "p-148",
-          "name": "Кальмар косичка х/к",
-          "price": 60.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/squid-braid.jpg?v=3",
-          "group": "Риба"
-        },
-        {
-          "id": "p-149",
-          "name": "Сайра х/к",
-          "price": 58.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-saury.jpg?v=3",
-          "group": "Риба"
-        },
-        {
-          "id": "p-150",
-          "name": "Барабулька х/к",
-          "price": 60.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-mullet.jpg?v=3",
-          "group": "Риба"
-        },
-        {
-          "id": "p-151",
-          "name": "Вомер х/к",
-          "price": 69.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-pomfret.jpg?v=3",
-          "group": "Риба"
-        },
-        {
-          "id": "p-152",
-          "name": "Лосось СТРІПСИ х/к",
-          "price": 97.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/salmon.jpg?v=3",
-          "group": "Риба"
-        },
-        {
-          "id": "p-153",
-          "name": "Скумбрія х/к б/г",
-          "price": 80.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-smoked.jpg?v=3",
-          "group": "Риба"
-        },
-        {
-          "id": "p-154",
-          "name": "Щупальці х/к",
-          "price": 133.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/squid-tentacles-smoked.jpg?v=3",
-          "group": "Риба"
-        },
-        {
-          "id": "p-155",
-          "name": "Кальмар х/к",
-          "price": 65.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/squid-smoked.jpg",
-          "group": "Риба"
-        },
-        {
-          "id": "p-156",
-          "name": "Тунець Бастурма",
-          "price": 120.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-tuna.jpg",
-          "group": "Риба"
-        },
-        {
-          "id": "p-157",
-          "name": "Рулет рибний Три океани",
-          "price": 138.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-roll.jpg",
-          "group": "Риба"
-        },
-        {
-          "id": "p-158",
-          "name": "Путасу х/к",
-          "price": 32.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-whiting.jpg?v=3",
-          "group": "Риба"
-        },
-        {
-          "id": "p-159",
-          "name": "Ставрида х/к",
-          "price": 57.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-scad.jpg?v=3",
-          "group": "Риба"
-        },
-        {
-          "id": "p-160",
-          "name": "Скумбрія х/к б/г блакитна",
-          "price": 73.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-mackerel-blue.jpg?v=3",
-          "group": "Риба"
-        },
-        {
-          "id": "p-161",
-          "name": "Лящ чищений з ікрою VIP",
-          "price": 60.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-bream-roe.jpg?v=3",
-          "group": "Риба"
-        },
-        {
-          "id": "p-162",
-          "name": "Лящ в'ялений по-Татарски",
-          "price": 65.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-bream-dried.jpg",
-          "group": "Риба"
-        },
-        {
-          "id": "p-163",
-          "name": "Плотва чищена БЕЗ ікри",
-          "price": 55.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-roach.jpg?v=3",
-          "group": "Риба"
-        },
-        {
-          "id": "p-164",
-          "name": "Карась в'ялений",
-          "price": 17.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-crucian.jpg",
-          "group": "Риба"
-        },
-        {
-          "id": "p-165",
-          "name": "Чехонь",
-          "price": 125.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-sabre.jpg?v=3",
-          "group": "Риба"
-        },
-        {
-          "id": "p-166",
-          "name": "Лящ чищений БЕЗ ікри",
-          "price": 28.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-bream-gutted.jpg",
-          "group": "Риба"
-        },
-        {
-          "id": "p-167",
-          "name": "Густера чищена",
-          "price": 39.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-silver-bream.jpg?v=3",
-          "group": "Риба"
-        },
-        {
-          "id": "p-168",
-          "name": "Стейк Лящ медовий",
-          "price": 63.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-bream-honey.jpg?v=3",
-          "group": "Риба"
-        },
-        {
-          "id": "p-169",
-          "name": "Плотва чищена з ікрою",
-          "price": 117.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-roach-roe.jpg?v=3",
-          "group": "Риба"
-        },
-        {
-          "id": "p-170",
-          "name": "Бичок в'ялений",
-          "price": 114.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-goby.jpg?v=3",
-          "group": "Риба"
-        },
-        {
           "id": "p-182",
           "name": "Креветка чищена варена",
           "price": 129.0,
@@ -1362,42 +1119,6 @@ window.KLESHNEVAR_CATALOG = {
           "group": "Рибка"
         },
         {
-          "id": "p-189",
-          "name": "Скумбрія Г/К б/г",
-          "price": 89.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-mackerel-blue.jpg?v=3",
-          "group": "Риба"
-        },
-        {
-          "id": "p-202",
-          "name": "Тарань ср.",
-          "price": 84.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-roach.jpg",
-          "group": "Риба"
-        },
-        {
-          "id": "p-203",
-          "name": "Камбала",
-          "price": 165.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-bream.jpg",
-          "group": "Риба"
-        },
-        {
-          "id": "p-204",
-          "name": "Тарань VIP ікраний",
-          "price": 135.0,
-          "unit": "100 г",
-          "meta": "Риба",
-          "photo": "assets/menu/fish-roach-roe.jpg",
-          "group": "Риба"
-        },
-        {
           "id": "p-207",
           "name": "Коса паприка",
           "price": 65.0,
@@ -1416,47 +1137,158 @@ window.KLESHNEVAR_CATALOG = {
           "group": "Рибка"
         },
         {
-          "id": "p-214",
-          "name": "Окунь холодного копчення",
-          "price": 2990.0,
-          "unit": "шт",
-          "meta": "ціла риба",
-          "photo": "assets/menu/perch-smoked.jpg",
+          "id": "p-217",
+          "name": "Марлін філе х/к",
+          "price": 105,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/salmon.jpg",
           "group": "Риба"
         },
         {
-          "id": "p-215",
-          "name": "Стейк товстолоба в'ялений",
-          "price": 110.0,
+          "id": "p-218",
+          "name": "Брикет з лосося (форель)",
+          "price": 155,
           "unit": "100 г",
-          "meta": "в'ялений",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/salmon.jpg",
+          "group": "Риба"
+        },
+        {
+          "id": "p-219",
+          "name": "Юкола х/к",
+          "price": 155,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/fish-tuna-shred.jpg",
+          "group": "Риба"
+        },
+        {
+          "id": "p-220",
+          "name": "Корюшка в'ялена",
+          "price": 100,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/fish-capelin.jpg",
+          "group": "Риба"
+        },
+        {
+          "id": "p-221",
+          "name": "Стейк товстолоба в'ялений",
+          "price": 110,
+          "unit": "100 г",
+          "meta": "100-150 гр",
           "photo": "assets/menu/carp-steak-dried.jpg",
           "group": "Риба"
         },
         {
-          "id": "p-216",
-          "name": "Дорадо в'ялена",
-          "price": 450.0,
-          "unit": "шт",
-          "meta": "в'ялена",
-          "photo": "assets/menu/dorado-dried.jpg",
+          "id": "p-222",
+          "name": "Торт креветка",
+          "price": 140,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/shrimp-peeled.jpg",
           "group": "Риба"
         },
+        {
+          "id": "p-223",
+          "name": "Сом х/к медовий",
+          "price": 125,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/fish-bream-honey.jpg",
+          "group": "Риба"
+        },
+        {
+          "id": "p-224",
+          "name": "Брикет кіжуч з креветкою",
+          "price": 155,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/salmon.jpg",
+          "group": "Риба"
+        },
+        {
+          "id": "p-225",
+          "name": "Рулет з риби",
+          "price": 125,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/fish-roll.jpg",
+          "group": "Риба"
+        },
+        {
+          "id": "p-226",
+          "name": "Тунець бастурма",
+          "price": 110,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/fish-tuna.jpg",
+          "group": "Риба"
+        },
+        {
+          "id": "p-227",
+          "name": "Брикет з форелі з кунжутом",
+          "price": 155,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/salmon.jpg",
+          "group": "Риба"
+        },
+        {
+          "id": "p-228",
+          "name": "Плотва чищена з ікрою",
+          "price": 75,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/fish-roach-roe.jpg",
+          "group": "Риба"
+        }
       ],
       "grouped": true
     }
   ],
   "board": {
     "crayfishSizes": [
-      { "id": "M", "label": "M", "price": 1300, "pcs": "30–35 шт/кг" },
-      { "id": "L", "label": "L", "price": 1750, "pcs": "23–25 шт/кг" },
-      { "id": "XL", "label": "XL", "price": 2300, "pcs": "15–18 шт/кг" },
-      { "id": "XXL", "label": "XXL", "price": 2800, "pcs": "10–14 шт/кг" }
+      {
+        "id": "M",
+        "label": "M",
+        "price": 1300,
+        "pcs": "30–35 шт/кг"
+      },
+      {
+        "id": "L",
+        "label": "L",
+        "price": 1750,
+        "pcs": "23–25 шт/кг"
+      },
+      {
+        "id": "XL",
+        "label": "XL",
+        "price": 2300,
+        "pcs": "15–18 шт/кг"
+      },
+      {
+        "id": "XXL",
+        "label": "XXL",
+        "price": 2800,
+        "pcs": "10–14 шт/кг"
+      }
     ],
     "shrimpPrice": 999,
     "shrimpSauces": [
-      { "id": "sauce-cream", "title": "Креветки соус вершковий", "price": 1199, "photo": "assets/shrimp-cream.jpg" },
-      { "id": "sauce-tomyum", "title": "Креветка соус Том Ям", "price": 1199, "photo": "assets/shrimp-tomyum.jpg" }
+      {
+        "id": "sauce-cream",
+        "title": "Креветки соус вершковий",
+        "price": 1199,
+        "photo": "assets/shrimp-cream.jpg"
+      },
+      {
+        "id": "sauce-tomyum",
+        "title": "Креветка соус Том Ям",
+        "price": 1199,
+        "photo": "assets/shrimp-tomyum.jpg"
+      }
     ]
   }
 };
