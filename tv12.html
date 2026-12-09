@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Marck+Script&family=Oswald:wght@500;600;700&family=Rubik+Wet+Paint&display=swap" rel="stylesheet" />
   <style>
-    :root { --hot: #ff2a18; --gold: #ff2a18; --line: #ff7a32; --ink: #090807; }
+    :root { --hot: #ff2a18; --gold: #ff2a18; --line: #ff2a18; --ink: #090807; }
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; background: #050403; color: #fff; font-family: Manrope, system-ui, sans-serif; overflow: hidden; }
     button { font: inherit; color: inherit; cursor: pointer; }
@@ -41,14 +41,14 @@
     .raki { position: relative; z-index: 4; margin: 0; text-align: center; color: #fff; font-family: Oswald, sans-serif; font-weight: 700; font-size: 64px; line-height: .82; letter-spacing: .16em; }
     .raki::before { content: ""; position: absolute; z-index: -1; left: 22%; right: 22%; top: 52%; height: 12px; background: var(--hot); border-radius: 8px; transform: rotate(-1.4deg); }
     .pick { margin: 2px 0 0; text-align: center; color: #fff; font-family: Oswald, sans-serif; font-weight: 500; font-size: 18px; line-height: 1; letter-spacing: .18em; }
-    .flavors { display: flex; flex-wrap: nowrap; gap: 10px; margin: 8px 6px 2px; }
+    .flavors { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 8px; margin: 6px 0 2px; }
     .pill {
-      position: relative; flex: 1 1 0; min-width: 0;
-      border: 2px solid var(--line); border-radius: 12px;
-      padding: 7px 6px 11px; text-align: center; color: #fff;
-      font-family: Oswald, sans-serif; font-weight: 700; font-size: 28px; line-height: 1; white-space: nowrap;
+      position: relative; flex: 1 1 auto; min-width: 0;
+      border: 2px solid var(--hot); border-radius: 12px;
+      padding: 4px 8px 10px; text-align: center; color: #fff;
+      font-family: Oswald, sans-serif; font-weight: 700; font-size: 56px; line-height: 1; white-space: nowrap;
     }
-    .flavors[data-count="6"] .pill { font-size: 17px; letter-spacing: 0; padding-left: 4px; padding-right: 4px; }
+    .flavors[data-count="6"] .pill { font-size: 38px; padding: 4px 6px 10px; }
     .pill::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: 5px; height: 4px; background: var(--hot); border-radius: 4px; transform: rotate(-2deg); }
     .band { display: flex; align-items: center; gap: 14px; margin: 8px 4px 0; color: #fff; font-family: Oswald, sans-serif; font-weight: 700; font-size: 26px; line-height: 1; letter-spacing: .14em; }
     .band::before, .band::after { content: ""; height: 2px; flex: 1; background: rgba(255,255,255,.9); }
