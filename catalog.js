@@ -465,8 +465,8 @@ window.KLESHNEVAR_CATALOG = {
           "id": "p-57",
           "name": "Арахіс сметана зелень",
           "price": 19.9,
-          "unit": "шт",
-          "meta": "упаковка",
+          "unit": "100 г",
+          "meta": "100 г",
           "photo": "assets/menu/peanuts-sour.jpg",
           "group": "Арахіс"
         },
@@ -474,8 +474,8 @@ window.KLESHNEVAR_CATALOG = {
           "id": "p-58",
           "name": "Арахіс з сиром",
           "price": 19.9,
-          "unit": "шт",
-          "meta": "упаковка",
+          "unit": "100 г",
+          "meta": "100 г",
           "photo": "assets/menu/peanuts-cheese.jpg",
           "group": "Арахіс"
         },
@@ -483,8 +483,8 @@ window.KLESHNEVAR_CATALOG = {
           "id": "p-59",
           "name": "Арахіс з Беконом",
           "price": 19.9,
-          "unit": "шт",
-          "meta": "упаковка",
+          "unit": "100 г",
+          "meta": "100 г",
           "photo": "assets/menu/peanuts-bacon.jpg",
           "group": "Арахіс"
         },
@@ -492,8 +492,8 @@ window.KLESHNEVAR_CATALOG = {
           "id": "p-60",
           "name": "Арахіс васабі",
           "price": 19.9,
-          "unit": "шт",
-          "meta": "упаковка",
+          "unit": "100 г",
+          "meta": "100 г",
           "photo": "assets/menu/peanuts-wasabi.jpg",
           "group": "Арахіс"
         },
