@@ -16,31 +16,29 @@
       width: 1280px; height: 720px; position: absolute; left: 50%; top: 50%;
       transform: translate(-50%, -50%) scale(var(--sx, 1), var(--sy, 1));
       background:
-        radial-gradient(120px 280px at -10px 12%, rgba(255, 90, 16, .72), transparent 70%),
-        radial-gradient(90px 200px at -20px 46%, rgba(255, 40, 0, .4), transparent 72%),
-        radial-gradient(120px 280px at 1290px 10%, rgba(255, 80, 12, .68), transparent 70%),
-        radial-gradient(90px 210px at 1300px 48%, rgba(255, 36, 0, .38), transparent 72%),
-        radial-gradient(460px 90px at 50% 100%, rgba(140, 28, 0, .4), transparent 72%),
+        radial-gradient(280px 640px at -40px 50%, rgba(255, 72, 12, .42), transparent 70%),
+        radial-gradient(280px 640px at 1320px 50%, rgba(255, 56, 8, .4), transparent 70%),
+        radial-gradient(520px 120px at 50% 100%, rgba(120, 32, 6, .45), transparent 72%),
         var(--ink);
       display: grid;
-      grid-template-rows: 62px auto auto auto auto auto auto auto auto minmax(150px, 1fr);
-      padding: 4px 18px 0;
+      grid-template-rows: 78px auto auto auto auto auto auto auto auto minmax(150px, 1fr);
+      padding: 6px 22px 0;
       user-select: none;
     }
     .head, .pick, .flavors, .band, .sizes, .half, .any { position: relative; z-index: 4; }
     .head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
     .badge { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .badge.right { justify-content: flex-end; }
-    .mark { width: 58px; height: 58px; flex: none; }
-    .words { margin: 0; color: var(--hot); font-family: "Marck Script", cursive; font-size: 22px; line-height: .92; position: relative; }
+    .mark { width: 68px; height: 68px; flex: none; }
+    .words { margin: 0; color: var(--hot); font-family: "Marck Script", cursive; font-size: 24px; line-height: .92; position: relative; }
     .words::after { content: ""; position: absolute; left: 0; right: 8%; bottom: -3px; height: 3px; background: var(--hot); border-radius: 2px; transform: rotate(-7deg); }
     .brand { text-align: center; }
-    .word { border: 0; background: transparent; padding: 0; font-family: "Rubik Wet Paint", system-ui, sans-serif; font-size: 46px; line-height: .8; color: var(--hot); text-shadow: 0 2px 0 #7a0c08; }
-    .navline { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 4px; color: #f4f4f4; font-family: Oswald, sans-serif; font-weight: 500; font-size: 14px; letter-spacing: .22em; }
-    .navline i { display: block; height: 2px; width: 42px; background: var(--hot); font-style: normal; }
-    .raki { position: relative; z-index: 4; margin: 0; text-align: center; color: #fff; font-family: Oswald, sans-serif; font-weight: 700; font-size: 64px; line-height: .82; letter-spacing: .16em; }
-    .raki::before { content: ""; position: absolute; z-index: -1; left: 22%; right: 22%; top: 52%; height: 12px; background: var(--hot); border-radius: 8px; transform: rotate(-1.4deg); }
-    .pick { margin: 2px 0 0; text-align: center; color: #fff; font-family: Oswald, sans-serif; font-weight: 500; font-size: 18px; line-height: 1; letter-spacing: .18em; }
+    .word { border: 0; background: transparent; padding: 0; font-family: "Rubik Wet Paint", system-ui, sans-serif; font-size: 52px; line-height: .8; color: var(--hot); text-shadow: 0 2px 0 #7a0c08; }
+    .navline { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 4px; color: #f4f4f4; font-family: Oswald, sans-serif; font-weight: 500; font-size: 15px; letter-spacing: .22em; }
+    .navline i { display: block; height: 2px; width: 48px; background: var(--hot); font-style: normal; }
+    .raki { position: relative; z-index: 4; margin: 0; text-align: center; color: #fff; font-family: Oswald, sans-serif; font-weight: 700; font-size: 82px; line-height: .82; letter-spacing: .14em; }
+    .raki::before { content: ""; position: absolute; z-index: -1; left: 16%; right: 16%; top: 54%; height: 14px; background: var(--hot); border-radius: 8px; transform: rotate(-1.6deg); }
+    .pick { margin: 0; text-align: center; color: #fff; font-family: Oswald, sans-serif; font-weight: 500; font-size: 20px; line-height: 1; letter-spacing: .2em; }
     .flavors { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 8px; margin: 6px 0 2px; }
     .pill {
       position: relative; flex: 1 1 auto; min-width: 0;
@@ -69,7 +67,7 @@
     .offer strong { color: var(--gold); font-family: Oswald, sans-serif; font-weight: 700; font-size: 42px; line-height: 1; white-space: nowrap; }
     .any { margin: 6px 0 0; text-align: center; color: #fff; font-family: Oswald, sans-serif; font-weight: 500; font-size: 16px; line-height: 1; letter-spacing: .2em; }
     .dish {
-      width: calc(100% + 36px); height: 100%; margin: 6px -18px 0; min-height: 0; display: block;
+      width: calc(100% + 44px); height: 100%; margin: 6px -22px 0; min-height: 0; display: block;
       object-fit: cover; object-position: center 62%;
       -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18%, #000 78%, transparent 100%);
       mask-image: linear-gradient(to bottom, transparent 0, #000 18%, #000 78%, transparent 100%);
