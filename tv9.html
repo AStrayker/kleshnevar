@@ -147,7 +147,7 @@
     function titleOf(name) {
       let text = name.replace(/^раки\s+/i, "").trim().replace(/\s*\/\s*/g, " / ");
       if (/^bbq$/i.test(text)) return "BBQ";
-      if (/томат/i.test(text)) return "Томати";
+      if (/томат/i.test(text)) return "Томатний";
       return text.charAt(0).toUpperCase() + text.slice(1);
     }
     function numsOf(value) {
