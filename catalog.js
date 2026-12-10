@@ -619,7 +619,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "Тунець рваний",
           "price": 99.0,
           "unit": "100 г",
-          "meta": "Рибка",
+          "meta": "100-150 гр",
           "photo": "assets/menu/fish-tuna-shred.jpg?v=3",
           "group": "Рибка"
         },
@@ -628,7 +628,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "Смуги краба",
           "price": 98.0,
           "unit": "100 г",
-          "meta": "Рибка",
+          "meta": "100-150 гр",
           "photo": "assets/menu/crab-strips.jpg",
           "group": "Рибка"
         },
@@ -637,7 +637,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "Тунець Преміум",
           "price": 80.0,
           "unit": "100 г",
-          "meta": "Рибка",
+          "meta": "100-150 гр",
           "photo": "assets/menu/fish-tuna-premium.jpg?v=3",
           "group": "Рибка"
         },
@@ -646,7 +646,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "Рибна павутинка з перцем",
           "price": 72.0,
           "unit": "100 г",
-          "meta": "Рибка",
+          "meta": "100-150 гр",
           "photo": "assets/menu/fish-web.jpg?v=3",
           "group": "Рибка"
         },
@@ -655,7 +655,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "П'ятаки восьминіга",
           "price": 172.0,
           "unit": "100 г",
-          "meta": "Рибка",
+          "meta": "100-150 гр",
           "photo": "assets/menu/octopus-coins.jpg?v=3",
           "group": "Рибка"
         },
@@ -664,7 +664,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "Кільця кальмара",
           "price": 111.0,
           "unit": "100 г",
-          "meta": "Рибка",
+          "meta": "100-150 гр",
           "photo": "assets/menu/squid-rings-snack.jpg?v=4",
           "group": "Рибка"
         },
@@ -673,7 +673,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "Перуанський кальмар",
           "price": 110.0,
           "unit": "100 г",
-          "meta": "Рибка",
+          "meta": "100-150 гр",
           "photo": "assets/menu/squid-peruvian.jpg?v=3",
           "group": "Рибка"
         },
@@ -682,7 +682,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "Анчоуси",
           "price": 91.0,
           "unit": "100 г",
-          "meta": "Рибка",
+          "meta": "100-150 гр",
           "photo": "assets/menu/anchovy.jpg?v=3",
           "group": "Рибка"
         },
@@ -691,7 +691,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "Янтарна з перцем",
           "price": 69.0,
           "unit": "100 г",
-          "meta": "Рибка",
+          "meta": "100-150 гр",
           "photo": "assets/menu/fish-amber-pepper.jpg?v=3",
           "group": "Рибка"
         },
@@ -700,7 +700,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "Кальмар стружка",
           "price": 106.0,
           "unit": "100 г",
-          "meta": "Рибка",
+          "meta": "100-150 гр",
           "photo": "assets/menu/squid-snack.jpg?v=3",
           "group": "Рибка"
         },
@@ -709,7 +709,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "Королівський смугастик солоний",
           "price": 97.0,
           "unit": "100 г",
-          "meta": "Рибка",
+          "meta": "100-150 гр",
           "photo": "assets/menu/fish-stripe.jpg?v=3",
           "group": "Рибка"
         },
@@ -718,7 +718,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "Янтарний смугастик",
           "price": 85.0,
           "unit": "100 г",
-          "meta": "Рибка",
+          "meta": "100-150 гр",
           "photo": "assets/menu/fish-amber-stripe.jpg?v=3",
           "group": "Рибка"
         },
@@ -727,7 +727,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "Голд-Фіш",
           "price": 97.0,
           "unit": "100 г",
-          "meta": "Рибка",
+          "meta": "100-150 гр",
           "photo": "assets/menu/fish-gold.jpg?v=3",
           "group": "Рибка"
         },
@@ -736,7 +736,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "Спинка Тріски",
           "price": 82.0,
           "unit": "100 г",
-          "meta": "Рибка",
+          "meta": "100-150 гр",
           "photo": "assets/menu/cod.jpg?v=3",
           "group": "Рибка"
         },
@@ -745,7 +745,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "Ікряник \"Фірмові\"",
           "price": 71.0,
           "unit": "100 г",
-          "meta": "Рибка",
+          "meta": "100-150 гр",
           "photo": "assets/menu/fish-roe-snack.jpg?v=3",
           "group": "Рибка"
         },
@@ -754,7 +754,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "М'ясні слайси \"Курка з вишнею\"",
           "price": 113.0,
           "unit": "100 г",
-          "meta": "Рибка",
+          "meta": "100-150 гр",
           "photo": "assets/menu/meat-chicken.jpg",
           "group": "Рибка"
         },
@@ -763,7 +763,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "М'ясні слайси \"Креветка\"",
           "price": 112.0,
           "unit": "100 г",
-          "meta": "Рибка",
+          "meta": "100-150 гр",
           "photo": "assets/menu/meat-shrimp.jpg",
           "group": "Рибка"
         },
@@ -1087,7 +1087,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "Ікра мойви",
           "price": 189.0,
           "unit": "100 г",
-          "meta": "Рибка",
+          "meta": "100-150 гр",
           "photo": "assets/menu/fish-roe-snack.jpg",
           "group": "Рибка"
         },
@@ -1096,7 +1096,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "Ікра корюшки",
           "price": 189.0,
           "unit": "100 г",
-          "meta": "Рибка",
+          "meta": "100-150 гр",
           "photo": "assets/menu/fish-roe-snack.jpg",
           "group": "Рибка"
         },
@@ -1105,7 +1105,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "Ікра тарань",
           "price": 199.0,
           "unit": "100 г",
-          "meta": "Рибка",
+          "meta": "100-150 гр",
           "photo": "assets/menu/fish-roe-snack.jpg",
           "group": "Рибка"
         },
@@ -1114,7 +1114,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "Коктейль \"Класичний\"",
           "price": 77.0,
           "unit": "100 г",
-          "meta": "Рибка",
+          "meta": "100-150 гр",
           "photo": "assets/menu/mussels-jar.jpg",
           "group": "Рибка"
         },
@@ -1132,7 +1132,7 @@ window.KLESHNEVAR_CATALOG = {
           "name": "М'ясні слайси \"Сальса\"",
           "price": 170.0,
           "unit": "100 г",
-          "meta": "0,5 кг",
+          "meta": "100-150 гр",
           "photo": "assets/menu/meat-salsa.jpg",
           "group": "Рибка"
         },
