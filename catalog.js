@@ -342,7 +342,7 @@ window.KLESHNEVAR_CATALOG = {
     {
       "id": "vitryna",
       "title": "Вітрина",
-      "note": "Риба — шматок 100–150 г, ціна за 100 г. Снеки — за упаковку.",
+      "note": "Риба — шматок 100–150 г, ціна за 100 г. Снеки та напої в банці — за упаковку.",
       "items": [
         {
           "id": "p-44",
@@ -1243,6 +1243,582 @@ window.KLESHNEVAR_CATALOG = {
           "meta": "100-150 гр",
           "photo": "assets/menu/fish-roach-roe.jpg",
           "group": "Риба"
+        },
+        {
+          "id": "p-229",
+          "name": "Чіпси Pringles Secret 165г",
+          "price": 160,
+          "unit": "шт",
+          "meta": "165г",
+          "photo": "assets/menu/pack-pringles-original.jpg",
+          "group": "Чіпси"
+        },
+        {
+          "id": "p-230",
+          "name": "Чіпси Pringles Mini вершкова цибуля 40г",
+          "price": 70,
+          "unit": "шт",
+          "meta": "40г",
+          "photo": "assets/menu/pack-pringles-onion.jpg",
+          "group": "Чіпси"
+        },
+        {
+          "id": "p-231",
+          "name": "Чіпси Pringles Mini Paprika 40г",
+          "price": 70,
+          "unit": "шт",
+          "meta": "40г",
+          "photo": "assets/menu/pack-pringles-paprika.jpg",
+          "group": "Чіпси"
+        },
+        {
+          "id": "p-232",
+          "name": "Чіпси Pringles Mini Original 40г",
+          "price": 70,
+          "unit": "шт",
+          "meta": "40г",
+          "photo": "assets/menu/pack-pringles-original.jpg",
+          "group": "Чіпси"
+        },
+        {
+          "id": "p-233",
+          "name": "Чіпси Pringles Salt & Vinegar 165г",
+          "price": 160,
+          "unit": "шт",
+          "meta": "165г",
+          "photo": "assets/menu/pack-pringles-original.jpg",
+          "group": "Чіпси"
+        },
+        {
+          "id": "p-234",
+          "name": "Чіпси Pringles трави 165г",
+          "price": 160,
+          "unit": "шт",
+          "meta": "165г",
+          "photo": "assets/menu/pack-pringles-original.jpg",
+          "group": "Чіпси"
+        },
+        {
+          "id": "p-235",
+          "name": "Чіпси Pringles солодкий BBQ 165г",
+          "price": 160,
+          "unit": "шт",
+          "meta": "165г",
+          "photo": "assets/menu/pack-pringles-hot.jpg",
+          "group": "Чіпси"
+        },
+        {
+          "id": "p-236",
+          "name": "Чіпси Pringles сир 165г",
+          "price": 160,
+          "unit": "шт",
+          "meta": "165г",
+          "photo": "assets/menu/pack-pringles-cheese.jpg",
+          "group": "Чіпси"
+        },
+        {
+          "id": "p-237",
+          "name": "Чіпси Pringles сир та цибуля 165г",
+          "price": 160,
+          "unit": "шт",
+          "meta": "165г",
+          "photo": "assets/menu/pack-pringles-cheese.jpg",
+          "group": "Чіпси"
+        },
+        {
+          "id": "p-238",
+          "name": "Чіпси Pringles Pesto 165г",
+          "price": 160,
+          "unit": "шт",
+          "meta": "165г",
+          "photo": "assets/menu/pack-pringles-original.jpg",
+          "group": "Чіпси"
+        },
+        {
+          "id": "p-239",
+          "name": "Чіпси Pringles Pizza 165г",
+          "price": 160,
+          "unit": "шт",
+          "meta": "165г",
+          "photo": "assets/menu/pack-pringles-original.jpg",
+          "group": "Чіпси"
+        },
+        {
+          "id": "p-240",
+          "name": "Чіпси Pringles бекон 165г",
+          "price": 160,
+          "unit": "шт",
+          "meta": "165г",
+          "photo": "assets/menu/pack-pringles-hot.jpg",
+          "group": "Чіпси"
+        },
+        {
+          "id": "p-241",
+          "name": "Мак Кава 3 в 1 оригінал 500г",
+          "price": 230,
+          "unit": "шт",
+          "meta": "500г",
+          "photo": "assets/menu/chips.jpg",
+          "group": "Снек"
+        },
+        {
+          "id": "p-242",
+          "name": "Мак Кава 3 в 1 амаретто 360г",
+          "price": 185,
+          "unit": "шт",
+          "meta": "360г",
+          "photo": "assets/menu/chips.jpg",
+          "group": "Снек"
+        },
+        {
+          "id": "p-243",
+          "name": "Ікра тріски в ястиках",
+          "price": 195,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/roe-pollock.jpg",
+          "group": "Рибка"
+        },
+        {
+          "id": "p-244",
+          "name": "Ікра бичка в ястиках",
+          "price": 190,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/roe-ram.jpg",
+          "group": "Рибка"
+        },
+        {
+          "id": "p-245",
+          "name": "Ікра форелі в'ялена",
+          "price": 85,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/roe-mackerel.jpg",
+          "group": "Рибка"
+        },
+        {
+          "id": "p-246",
+          "name": "Ікра тріски",
+          "price": 225,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/roe-pollock.jpg",
+          "group": "Рибка"
+        },
+        {
+          "id": "p-247",
+          "name": "Ікра тріски палички",
+          "price": 175,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/fish-roe-snack.jpg",
+          "group": "Рибка"
+        },
+        {
+          "id": "p-248",
+          "name": "Ікра окуня 0,5 кг",
+          "price": 940,
+          "unit": "шт",
+          "meta": "0,5 кг",
+          "photo": "assets/menu/perch-smoked.jpg",
+          "group": "Морепродукти"
+        },
+        {
+          "id": "p-249",
+          "name": "Ікра щуки 250 г",
+          "price": 1115,
+          "unit": "шт",
+          "meta": "250 г",
+          "photo": "assets/menu/roe-carp.jpg",
+          "group": "Морепродукти"
+        },
+        {
+          "id": "p-250",
+          "name": "Ікра гольця 250 г",
+          "price": 1395,
+          "unit": "шт",
+          "meta": "250 г",
+          "photo": "assets/menu/salmon.jpg",
+          "group": "Морепродукти"
+        },
+        {
+          "id": "p-251",
+          "name": "Ікра форелі преміум 250 г",
+          "price": 1995,
+          "unit": "шт",
+          "meta": "250 г",
+          "photo": "assets/menu/salmon.jpg",
+          "group": "Морепродукти"
+        },
+        {
+          "id": "p-252",
+          "name": "Ікра кети 100 г",
+          "price": 890,
+          "unit": "шт",
+          "meta": "100 г",
+          "photo": "assets/menu/salmon.jpg",
+          "group": "Морепродукти"
+        },
+        {
+          "id": "p-253",
+          "name": "Соломка щуки",
+          "price": 105,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/fish-stripe.jpg",
+          "group": "Рибка"
+        },
+        {
+          "id": "p-254",
+          "name": "Паличка макрелі",
+          "price": 90,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/fish-mackerel-blue.jpg",
+          "group": "Рибка"
+        },
+        {
+          "id": "p-255",
+          "name": "Чіпси курячі в'ялені з медом та гірчицею",
+          "price": 95,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/meat-chicken.jpg",
+          "group": "Рибка"
+        },
+        {
+          "id": "p-256",
+          "name": "Курка теріякі",
+          "price": 85,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/meat-chicken.jpg",
+          "group": "Рибка"
+        },
+        {
+          "id": "p-257",
+          "name": "Смужки м'ясні пармезан",
+          "price": 85,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/meat-salsa.jpg",
+          "group": "Рибка"
+        },
+        {
+          "id": "p-258",
+          "name": "Кальмар по-шанхайськи",
+          "price": 80,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/squid-snack.jpg",
+          "group": "Рибка"
+        },
+        {
+          "id": "p-259",
+          "name": "Бичок в'ялений",
+          "price": 110,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/fish-goby.jpg",
+          "group": "Риба"
+        },
+        {
+          "id": "p-260",
+          "name": "Філе товстолоба х/к",
+          "price": 75,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/fish-bream.jpg",
+          "group": "Риба"
+        },
+        {
+          "id": "p-261",
+          "name": "Судак х/к метелик",
+          "price": 90,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/fish-smoked.jpg",
+          "group": "Риба"
+        },
+        {
+          "id": "p-262",
+          "name": "Плотва чищена без ікри",
+          "price": 45,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/fish-roach.jpg",
+          "group": "Риба"
+        },
+        {
+          "id": "p-263",
+          "name": "Камбала х/к",
+          "price": 70,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/fish-pomfret.jpg",
+          "group": "Риба"
+        },
+        {
+          "id": "p-264",
+          "name": "Дорі х/к",
+          "price": 50,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/dorado-dried.jpg",
+          "group": "Риба"
+        },
+        {
+          "id": "p-265",
+          "name": "Товстолоб х/к стейк",
+          "price": 60,
+          "unit": "100 г",
+          "meta": "100-150 гр",
+          "photo": "assets/menu/fish-bream-steak.jpg",
+          "group": "Риба"
+        },
+        {
+          "id": "p-266",
+          "name": "Сир сушений нитка краб",
+          "price": 595,
+          "unit": "шт",
+          "meta": "0,5 кг",
+          "photo": "assets/menu/cheese.jpg",
+          "group": "Сир"
+        },
+        {
+          "id": "p-267",
+          "name": "Попкорн Big Panda сіль 40г",
+          "price": 40,
+          "unit": "шт",
+          "meta": "40г",
+          "photo": "assets/menu/corn.jpg",
+          "group": "Снек"
+        },
+        {
+          "id": "p-268",
+          "name": "Попкорн Big Panda мікс 40г",
+          "price": 40,
+          "unit": "шт",
+          "meta": "40г",
+          "photo": "assets/menu/corn.jpg",
+          "group": "Снек"
+        },
+        {
+          "id": "p-269",
+          "name": "Солодка вата",
+          "price": 40,
+          "unit": "шт",
+          "meta": "упаковка",
+          "photo": "assets/menu/corn-honey.jpg",
+          "group": "Снек"
+        },
+        {
+          "id": "p-270",
+          "name": "Попкорн Big Panda карамель 170г",
+          "price": 100,
+          "unit": "шт",
+          "meta": "170г",
+          "photo": "assets/menu/corn.jpg",
+          "group": "Снек"
+        },
+        {
+          "id": "p-271",
+          "name": "Солодка вата мікс 30г",
+          "price": 40,
+          "unit": "шт",
+          "meta": "30г",
+          "photo": "assets/menu/corn-honey.jpg",
+          "group": "Снек"
+        },
+        {
+          "id": "p-272",
+          "name": "Попкорн Big Panda фрукт 170г",
+          "price": 100,
+          "unit": "шт",
+          "meta": "170г",
+          "photo": "assets/menu/corn.jpg",
+          "group": "Снек"
+        },
+        {
+          "id": "p-273",
+          "name": "Попкорн Big Panda вишня-шоколад 170г",
+          "price": 100,
+          "unit": "шт",
+          "meta": "170г",
+          "photo": "assets/menu/corn.jpg",
+          "group": "Снек"
+        },
+        {
+          "id": "p-274",
+          "name": "Напій Hot Wheels тутті-фрутті 250 мл",
+          "price": 60,
+          "unit": "шт",
+          "meta": "250 мл",
+          "photo": "assets/menu/lemonade.jpg",
+          "group": "Напої"
+        },
+        {
+          "id": "p-275",
+          "name": "Напій Chupa-Chups вишня 345 мл",
+          "price": 70,
+          "unit": "шт",
+          "meta": "345 мл",
+          "photo": "assets/menu/lemonade.jpg",
+          "group": "Напої"
+        },
+        {
+          "id": "p-276",
+          "name": "Напій Madagascar яблуко 250 мл",
+          "price": 60,
+          "unit": "шт",
+          "meta": "250 мл",
+          "photo": "assets/menu/lemonade.jpg",
+          "group": "Напої"
+        },
+        {
+          "id": "p-277",
+          "name": "Напій Barbie малина 250 мл",
+          "price": 60,
+          "unit": "шт",
+          "meta": "250 мл",
+          "photo": "assets/menu/lemonade.jpg",
+          "group": "Напої"
+        },
+        {
+          "id": "p-278",
+          "name": "Напій Chupa-Chups лохина 345 мл",
+          "price": 70,
+          "unit": "шт",
+          "meta": "345 мл",
+          "photo": "assets/menu/lemonade.jpg",
+          "group": "Напої"
+        },
+        {
+          "id": "p-279",
+          "name": "Напій Sponge Bob ананас 250 мл",
+          "price": 60,
+          "unit": "шт",
+          "meta": "250 мл",
+          "photo": "assets/menu/lemonade.jpg",
+          "group": "Напої"
+        },
+        {
+          "id": "p-280",
+          "name": "Coca-Cola Vanilla 330 мл",
+          "price": 60,
+          "unit": "шт",
+          "meta": "330 мл",
+          "photo": "assets/menu/cider-red.jpg",
+          "group": "Напої"
+        },
+        {
+          "id": "p-281",
+          "name": "Coca-Cola Zero 330 мл",
+          "price": 45,
+          "unit": "шт",
+          "meta": "330 мл",
+          "photo": "assets/menu/cider-red.jpg",
+          "group": "Напої"
+        },
+        {
+          "id": "p-282",
+          "name": "Напій Chupa-Chups тропік 345 мл",
+          "price": 70,
+          "unit": "шт",
+          "meta": "345 мл",
+          "photo": "assets/menu/lemonade.jpg",
+          "group": "Напої"
+        },
+        {
+          "id": "p-283",
+          "name": "Напій Chupa-Chups кисле яблуко 345 мл",
+          "price": 75,
+          "unit": "шт",
+          "meta": "345 мл",
+          "photo": "assets/menu/lemonade.jpg",
+          "group": "Напої"
+        },
+        {
+          "id": "p-284",
+          "name": "Напій Chupa-Chups кола 345 мл",
+          "price": 70,
+          "unit": "шт",
+          "meta": "345 мл",
+          "photo": "assets/menu/cider-red.jpg",
+          "group": "Напої"
+        },
+        {
+          "id": "p-285",
+          "name": "Напій Chupa-Chups диня-вершки 250 мл",
+          "price": 55,
+          "unit": "шт",
+          "meta": "250 мл",
+          "photo": "assets/menu/lemonade.jpg",
+          "group": "Напої"
+        },
+        {
+          "id": "p-286",
+          "name": "Напій Мі-Мі кавун 330 мл",
+          "price": 65,
+          "unit": "шт",
+          "meta": "330 мл",
+          "photo": "assets/menu/lemonade.jpg",
+          "group": "Напої"
+        },
+        {
+          "id": "p-287",
+          "name": "Напій Chupa-Chups полуниця-крем 345 мл",
+          "price": 70,
+          "unit": "шт",
+          "meta": "345 мл",
+          "photo": "assets/menu/lemonade.jpg",
+          "group": "Напої"
+        },
+        {
+          "id": "p-288",
+          "name": "Напій Chupa-Chups виноград 345 мл",
+          "price": 70,
+          "unit": "шт",
+          "meta": "345 мл",
+          "photo": "assets/menu/lemonade.jpg",
+          "group": "Напої"
+        },
+        {
+          "id": "p-289",
+          "name": "Напій Minions апельсин 250 мл",
+          "price": 60,
+          "unit": "шт",
+          "meta": "250 мл",
+          "photo": "assets/menu/lemonade.jpg",
+          "group": "Напої"
+        },
+        {
+          "id": "p-290",
+          "name": "Напій Medonja мультивітамін 200 мл",
+          "price": 25,
+          "unit": "шт",
+          "meta": "200 мл",
+          "photo": "assets/menu/lemonade.jpg",
+          "group": "Напої"
+        },
+        {
+          "id": "p-291",
+          "name": "Напій Medonja яблуко 200 мл",
+          "price": 25,
+          "unit": "шт",
+          "meta": "200 мл",
+          "photo": "assets/menu/cider-apple.jpg",
+          "group": "Напої"
+        },
+        {
+          "id": "p-292",
+          "name": "Напій Medonja персик 200 мл",
+          "price": 25,
+          "unit": "шт",
+          "meta": "200 мл",
+          "photo": "assets/menu/cider-peach.jpg",
+          "group": "Напої"
         }
       ],
       "grouped": true
