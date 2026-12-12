@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache" />
   <script>
   (function () {
-    var BUILD = "261210b";
+    var BUILD = "261210c";
     function formBusy() {
       var form = document.getElementById("orderForm");
       if (!form) return false;
@@ -167,6 +167,8 @@
         <option value="place">Оплата на місці</option>
       </select>
       <input name="address" placeholder="Адреса доставки" />
+      <select name="readyTime" id="readyTime" required></select>
+      <p class="hint" id="readyHint"></p>
       <textarea name="comment" placeholder="Коментар до замовлення"></textarea>
       <p class="hint" id="minHint"></p>
       <button class="btn btn-primary" type="submit" id="submitBtn">Оформити замовлення</button>
@@ -376,7 +378,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-storage-compat.js"></script>
-  <script src="app2.js?v=261202a"></script>
+  <script src="app2.js?v=261210c"></script>
   <script src="track.js?v=261108c"></script>
 </body>
 </html>

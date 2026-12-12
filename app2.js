@@ -176,6 +176,7 @@
     overlay.classList.add("show");
     closeMenu();
     renderCart();
+    fillReadyTimes();
   }
   function closeCart() {
     cartPanel.classList.remove("open");
@@ -390,6 +391,13 @@
     const name = fd.get("name").trim();
     const phone = fd.get("phone").trim();
     const note = fd.get("comment").trim();
+    fillReadyTimes();
+    const ready = String($("#readyTime").value || "");
+    const schedule = readySlots(new Date());
+    if (schedule.closed) return toast("Замовлення приймаємо щодня з 10:00 до 21:30");
+    if (!schedule.slots.length || !schedule.slots.some((m) => minsLabel(m) === ready)) {
+      return toast("Оберіть пізніший час. Потрібно щонайменше 45 хвилин, останній — 21:30");
+    }
     const order = {
       createdAt: new Date().toISOString(),
       name,
@@ -398,6 +406,8 @@
       pay,
       address: fd.get("address").trim(),
       comment: note,
+      readyTime: ready,
+      pickupTime: ready,
       items: cart.map((i) => {
         if (!i.tara) return i;
         const tara = taraCost(i.qty != null ? i.qty : i.kg, i.taraTable);
@@ -449,8 +459,9 @@
       cart = [];
       saveCart();
       e.target.reset();
+      fillReadyTimes();
       closeAll();
-      toast(C.orderBotUrl || db ? "Замовлення прийнято" : "Замовлення збережено локально");
+      toast((C.orderBotUrl || db ? "Замовлення прийнято" : "Замовлення збережено локально") + " на " + ready);
       if (openPay) {
         if (pay === "online" && payWindow) {
           try { payWindow.location.href = monoUrl(sum, bankComment); }
@@ -477,6 +488,52 @@
   }
   orderType.addEventListener("change", syncAddress);
   syncAddress();
+
+  const OPEN_MIN = 10 * 60;
+  const CLOSE_MIN = 21 * 60 + 30;
+  const LEAD_MIN = 45;
+  const STEP_MIN = 15;
+  function minsLabel(mins) {
+    return String(Math.floor(mins / 60)).padStart(2, "0") + ":" + String(mins % 60).padStart(2, "0");
+  }
+  function readySlots(now) {
+    const dayMin = now.getHours() * 60 + now.getMinutes();
+    if (dayMin < OPEN_MIN || dayMin > CLOSE_MIN) return { closed: true, slots: [] };
+    let first = dayMin + LEAD_MIN;
+    const rem = first % STEP_MIN;
+    if (rem) first += STEP_MIN - rem;
+    const slots = [];
+    for (let m = first; m <= CLOSE_MIN; m += STEP_MIN) slots.push(m);
+    return { closed: false, slots };
+  }
+  function fillReadyTimes() {
+    const select = $("#readyTime");
+    const hint = $("#readyHint");
+    if (!select || !hint) return;
+    const prev = select.value;
+    const schedule = readySlots(new Date());
+    if (schedule.closed) {
+      select.innerHTML = '<option value="">Зараз не приймаємо</option>';
+      select.value = "";
+      hint.textContent = "Замовлення приймаємо щодня з 10:00 до 21:30.";
+      return;
+    }
+    if (!schedule.slots.length) {
+      select.innerHTML = '<option value="">Сьогодні вже пізно</option>';
+      select.value = "";
+      hint.textContent = "Потрібно 45 хвилин. Останній час приготування — 21:30, його можна обрати до 20:45.";
+      return;
+    }
+    const first = minsLabel(schedule.slots[0]);
+    hint.textContent = "Найближчий час — " + first + ". Готуємо з 10:00 до 21:30.";
+    select.innerHTML = schedule.slots.map((m) => {
+      const label = minsLabel(m);
+      return '<option value="' + label + '">' + label + "</option>";
+    }).join("");
+    if (schedule.slots.some((m) => minsLabel(m) === prev)) select.value = prev;
+  }
+  fillReadyTimes();
+  setInterval(fillReadyTimes, 30000);
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, (ch) => ({
@@ -955,7 +1012,9 @@
     box.innerHTML = rows.map((order) => {
       const when = order.createdAtIso ? new Date(order.createdAtIso).toLocaleString("uk-UA") : "";
       const items = (order.items || []).map((item) => esc(item.title) + " · " + esc(item.kg) + " " + esc(item.unit || "")).join("<br>");
-      return `<div class="order-row"><b>${esc(when)} · ${money(order.sum)}</b><div class="meta">${items}</div></div>`;
+      const ready = order.readyTime || order.pickupTime;
+      const readyNote = ready ? " · на " + esc(ready) : "";
+      return `<div class="order-row"><b>${esc(when)} · ${money(order.sum)}${readyNote}</b><div class="meta">${items}</div></div>`;
     }).join("");
   }
   function openAuth() {
