@@ -273,6 +273,95 @@
       document.getElementById("qr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
     };
     document.body.appendChild(qrLib);
+    const hallBase = (new URLSearchParams(location.search).get("bot") || "https://kleshnevartelegrambot-production.up.railway.app").replace(/\/$/, "");
+    let hallAfter = 0;
+    try { hallAfter = Number(sessionStorage.getItem("tv9-fx") || 0) || 0; } catch (err) {}
+    function pollHall() {
+      fetch(hallBase + "/fx?after=" + hallAfter, { cache: "no-store" })
+        .then((res) => res.ok ? res.json() : null)
+        .then((data) => {
+          if (!data) return;
+          const cursor = Number(data.cursor || 0);
+          if (cursor > hallAfter) {
+            hallAfter = cursor;
+            try { sessionStorage.setItem("tv9-fx", String(hallAfter)); } catch (err) {}
+          }
+          (data.events || []).forEach((ev) => {
+            if (ev.kind === "reload-tv9") location.reload();
+          });
+        })
+        .catch(() => {});
+    }
+    pollHall();
+    setInterval(pollHall, 1500);
+  </script>
+  <script>
+    function startHallMusic(fxBase) {
+      const audio = document.createElement("audio");
+      audio.preload = "auto";
+      audio.playsInline = true;
+      audio.setAttribute("playsinline", "");
+      audio.volume = 0.8;
+      document.body.appendChild(audio);
+      let key = "";
+      let mode = "off";
+      let list = [];
+      let index = 0;
+      function playFile(file) {
+        if (!file) return;
+        const url = new URL("music/" + encodeURIComponent(file), location.href).href;
+        if (audio.getAttribute("data-file") !== file) {
+          audio.src = url;
+          audio.setAttribute("data-file", file);
+        }
+        const attempt = audio.play();
+        if (attempt && attempt.catch) attempt.catch(() => {});
+      }
+      audio.addEventListener("ended", () => {
+        if (mode !== "all" || !list.length) return;
+        index = (index + 1) % list.length;
+        playFile(list[index].file);
+      });
+      document.addEventListener("pointerdown", () => {
+        if (mode !== "off" && audio.paused && !audio.ended) {
+          const attempt = audio.play();
+          if (attempt && attempt.catch) attempt.catch(() => {});
+        }
+      });
+      function apply(data) {
+        const nextKey = [data.mode, data.track || "", data.stamp || ""].join("|");
+        if (nextKey === key) {
+          if (data.mode !== "off" && audio.paused && !audio.ended) playFile(audio.getAttribute("data-file"));
+          return;
+        }
+        key = nextKey;
+        mode = data.mode || "off";
+        list = data.files || [];
+        if (mode === "off") {
+          audio.pause();
+          audio.removeAttribute("src");
+          audio.removeAttribute("data-file");
+          return;
+        }
+        if (mode === "one") {
+          playFile(data.track);
+          return;
+        }
+        if (mode === "all" && list.length) {
+          index = 0;
+          playFile(list[0].file);
+        }
+      }
+      function pollMusic() {
+        fetch(fxBase + "/music", { cache: "no-store" })
+          .then((res) => res.ok ? res.json() : null)
+          .then((data) => { if (data && data.ok) apply(data); })
+          .catch(() => {});
+      }
+      pollMusic();
+      setInterval(pollMusic, 2000);
+    }
+    startHallMusic((new URLSearchParams(location.search).get("bot") || "https://kleshnevartelegrambot-production.up.railway.app").replace(/\/$/, ""));
   </script>
 </body>
 </html>
