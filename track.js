@@ -17,21 +17,23 @@
       const db = firebase.firestore();
       const path = pageName();
       const key = "kv-visit-" + path;
-      if (!sessionStorage.getItem(key)) {
+      let seen = false;
+      try { seen = sessionStorage.getItem(key) === "1"; }
+      catch (err) { seen = false; }
+      if (!seen) {
         const day = new Intl.DateTimeFormat("en-CA", {
           timeZone: "Europe/Kyiv",
           year: "numeric",
           month: "2-digit",
           day: "2-digit",
         }).format(new Date());
-        const ref = db.collection("statsDays").doc(day);
-        await db.runTransaction(async (tx) => {
-          const snap = await tx.get(ref);
-          const counts = Object.assign({}, (snap.exists && snap.data().counts) || {});
-          counts[path] = (counts[path] || 0) + 1;
-          tx.set(ref, { counts: counts });
-        });
-        sessionStorage.setItem(key, "1");
+        await db.collection("statsDays").doc(day).set({
+          counts: {
+            [path]: firebase.firestore.FieldValue.increment(1),
+          },
+        }, { merge: true });
+        try { sessionStorage.setItem(key, "1"); }
+        catch (err) {}
       }
     } catch (err) {
       console.warn("visit", err);
