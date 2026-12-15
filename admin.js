@@ -238,15 +238,34 @@
     });
     say("Збережено");
   }
+  function pageFile(raw) {
+    let path = String(raw || "").trim();
+    if (!path) return "";
+    try {
+      if (/^https?:\/\//i.test(path)) path = new URL(path).pathname;
+    } catch (err) {}
+    path = path.split("#")[0].split("?")[0];
+    return path.split("/").filter(Boolean).pop() || "";
+  }
   async function loadStats() {
     const cfg = await db.collection("stats").doc("pages").get();
-    const saved = (cfg.exists && cfg.data().paths) || [];
+    const rawSaved = (cfg.exists && cfg.data().paths) || [];
+    const saved = Array.from(new Set(rawSaved.map(pageFile).filter(Boolean)));
     const days = await db.collection("statsDays").get();
     const totals = {};
     days.forEach((doc) => {
       const counts = doc.data().counts || {};
-      Object.keys(counts).forEach((path) => { totals[path] = (totals[path] || 0) + Number(counts[path] || 0); });
+      Object.keys(counts).forEach((path) => {
+        const file = pageFile(path);
+        if (!file) return;
+        totals[file] = (totals[file] || 0) + Number(counts[path] || 0);
+      });
     });
+    const same = rawSaved.length === saved.length && rawSaved.every((item, index) => item === saved[index]);
+    if (!same) {
+      try { await db.collection("stats").doc("pages").set({ paths: saved }); }
+      catch (err) { console.warn(err); }
+    }
     const paths = Array.from(new Set(["index2.html", "link1.html"].concat(saved, Object.keys(totals))));
     $("#stats").innerHTML = paths.map((path) => `<div class="stat-row"><b>${esc(path)}</b><span>${totals[path] || 0} візитів</span></div>`).join("");
   }
@@ -429,11 +448,11 @@
   });
   $("#pageForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const path = new FormData(e.target).get("path").trim().replace(/^\/+/, "");
+    const path = pageFile(new FormData(e.target).get("path"));
     if (!path) return;
     const ref = db.collection("stats").doc("pages");
     const snap = await ref.get();
-    const paths = Array.from(new Set(((snap.exists && snap.data().paths) || []).concat(path)));
+    const paths = Array.from(new Set(((snap.exists && snap.data().paths) || []).map(pageFile).filter(Boolean).concat(path)));
     await ref.set({ paths });
     e.target.reset();
     await loadStats();
