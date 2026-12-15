@@ -106,6 +106,17 @@
     dropRoeSection(sections);
     paintRows();
   }
+  function priceCell(item) {
+    if (item.sizes && item.sizes.length) {
+      const lines = item.sizes.map((size, index) => `<div class="variant-price">
+          <span class="variant-label">${esc(size.label || size.id || "Розмір")}</span>
+          <span class="cell-edit" data-field="size-price" data-index="${index}">${money(size.price)}</span>
+          <button type="button" data-drop-size="${esc(item.id)}" data-index="${index}" aria-label="Прибрати розмір">×</button>
+        </div>`).join("");
+      return `<div class="variant-prices">${lines}<button type="button" class="linkish" data-add-size="${esc(item.id)}">Додати розмір</button></div>`;
+    }
+    return `<span class="cell-edit" data-field="price">${money(item.price)}</span>`;
+  }
   function paintRows() {
     const pick = $("#sectionPick");
     const chosen = pick.value;
@@ -117,7 +128,7 @@
         rows.push(`<tr data-id="${esc(item.id)}" class="${item.hidden ? "row-hidden" : ""}">
           <td><button type="button" class="photo-btn" data-photo="${esc(item.id)}" title="Замінити фото"><img src="${esc(item.photo || "")}" alt=""></button></td>
           <td class="cell-edit" data-field="name">${esc(item.name || "")}</td>
-          <td class="cell-edit" data-field="price">${money(item.price)}</td>
+          <td>${priceCell(item)}</td>
           <td class="cell-edit" data-field="unit">${esc(item.unit || "")}</td>
           <td class="cell-edit" data-field="meta">${esc(item.meta || "")}</td>
           <td>${esc(section.title || section.id)}</td>
@@ -139,13 +150,33 @@
     await ref.put(file, { contentType: file.type || "image/jpeg" });
     item.photo = await ref.getDownloadURL();
   }
+  function currentValue(item, field, index) {
+    if (field === "size-price") {
+      const size = item.sizes && item.sizes[index];
+      return size ? size.price : "";
+    }
+    return item[field] == null ? "" : item[field];
+  }
+  function applyPrice(item, field, index, next) {
+    if (field === "size-price") {
+      if (!item.sizes || !item.sizes[index]) return;
+      item.sizes[index].price = next;
+      if (index === 0) item.price = next;
+      return;
+    }
+    item.price = next;
+    if (item.sizes && item.sizes[0]) item.sizes[0].price = next;
+  }
   function beginEdit(cell) {
     if (cell.querySelector("input, select")) return;
     const item = findItem(cell.closest("tr").dataset.id);
     if (!item) return;
     const field = cell.dataset.field;
-    const previous = item[field] == null ? "" : String(item[field]);
+    const index = Number(cell.dataset.index);
+    const previous = String(currentValue(item, field, index));
+    const priceField = field === "price" || field === "size-price";
     const editor = field === "unit" ? document.createElement("select") : document.createElement("input");
+    editor.autocomplete = "off";
     if (field === "unit") {
       const units = ["шт", "кг", "г", "л"];
       if (previous && units.indexOf(previous) < 0) units.push(previous);
@@ -156,27 +187,28 @@
         option.selected = unit === previous;
         editor.appendChild(option);
       });
+    } else if (priceField) {
+      editor.type = "number";
+      editor.min = "0";
+      editor.step = "0.01";
+      editor.placeholder = previous;
+      editor.value = "";
     } else {
-      editor.value = field === "price" ? String(item.price) : previous;
-      if (field === "price") {
-        editor.type = "number";
-        editor.min = "0";
-        editor.step = "0.01";
-      }
+      editor.value = previous;
     }
-    cell.textContent = "";
-    cell.appendChild(editor);
+    cell.replaceChildren(editor);
     editor.focus();
-    if (editor.select) editor.select();
+    if (!priceField && editor.select) editor.select();
     let done = false;
     const finish = async () => {
       if (done) return;
       done = true;
-      if (field === "price") {
-        const next = Number(String(editor.value).replace(",", "."));
+      if (priceField) {
+        const raw = String(editor.value).trim().replace(",", ".");
+        if (!raw) { paintRows(); return; }
+        const next = Number(raw);
         if (!Number.isFinite(next) || next < 0) { paintRows(); return; }
-        item.price = next;
-        if (item.sizes && item.sizes[0]) item.sizes[0].price = next;
+        applyPrice(item, field, index, next);
       } else {
         item[field] = String(editor.value || "").trim();
       }
@@ -184,6 +216,7 @@
       try { await save(); }
       catch (err) { console.warn(err); say("Не вдалося зберегти. Задеплойте правила Firestore."); }
     };
+    editor.addEventListener("mousedown", (event) => event.stopPropagation());
     editor.addEventListener("blur", finish);
     editor.addEventListener("keydown", (event) => {
       if (event.key === "Enter") { event.preventDefault(); editor.blur(); }
@@ -323,6 +356,29 @@
       const section = findSectionOf(delBtn.dataset.del);
       if (!item || !section || !confirm("Видалити «" + (item.name || "") + "»?")) return;
       section.items = section.items.filter((entry) => entry.id !== item.id);
+      paintRows();
+      try { await save(); } catch (err) { console.warn(err); say("Не вдалося зберегти."); }
+      return;
+    }
+    const dropSize = e.target.closest("[data-drop-size]");
+    if (dropSize) {
+      const item = findItem(dropSize.dataset.dropSize);
+      const index = Number(dropSize.dataset.index);
+      if (!item || !item.sizes || !item.sizes[index]) return;
+      const label = item.sizes[index].label || "розмір";
+      if (!confirm("Прибрати розмір «" + label + "»?")) return;
+      item.sizes.splice(index, 1);
+      if (item.sizes[0]) item.price = item.sizes[0].price;
+      paintRows();
+      try { await save(); } catch (err) { console.warn(err); say("Не вдалося зберегти."); }
+      return;
+    }
+    const addSize = e.target.closest("[data-add-size]");
+    if (addSize) {
+      const item = findItem(addSize.dataset.addSize);
+      if (!item) return;
+      item.sizes = item.sizes || [];
+      item.sizes.push({ id: "s" + Date.now(), label: "Новий", pcs: "", price: Number(item.price) || 0 });
       paintRows();
       try { await save(); } catch (err) { console.warn(err); say("Не вдалося зберегти."); }
       return;

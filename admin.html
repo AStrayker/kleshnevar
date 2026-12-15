@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Клешневар — товари і статистика</title>
   <link rel="stylesheet" href="styles.css?v=261210b" />
-  <link rel="stylesheet" href="admin.css?v=261210b" />
+  <link rel="stylesheet" href="admin.css?v=261214a" />
   <link rel="icon" href="ico.svg" />
 </head>
 <body>
@@ -33,7 +33,7 @@
         <button class="btn btn-ghost" type="button" id="logoutBtn">Вийти</button>
       </div>
       <h2>Усі товари</h2>
-      <p class="meta">Натисніть ціну, назву, тару або вагу, щоб замінити. Фото змінюється кліком по знімку.</p>
+      <p class="meta">Натисніть ціну, назву, тару або вагу, щоб замінити. У раків кожен розмір має свою ціну. Порожнє поле лишає стару ціну. Фото змінюється кліком по знімку.</p>
       <form id="addForm" class="admin-tools">
         <input name="name" required placeholder="Назва" />
         <input name="price" required type="number" min="0" step="0.01" placeholder="Ціна" />
@@ -75,6 +75,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-storage-compat.js"></script>
-  <script src="admin.js"></script>
+  <script src="admin.js?v=261214a"></script>
 </body>
 </html>
