@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <title>Клешневар</title>
+</head>
+<body>
+  <p>Переходимо на сайт… <a href="https://kleshnevar.online/">Відкрити</a></p>
+  <script>
+    window.KV_TRACK_THEN = function () {
+      location.replace("https://kleshnevar.online/");
+    };
+    setTimeout(window.KV_TRACK_THEN, 2500);
+  </script>
+  <script src="config.secrets.example.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore-compat.js"></script>
+  <script src="track.js"></script>
+</body>
+</html>
