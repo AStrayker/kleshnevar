@@ -13,6 +13,7 @@
   let isAdmin = false;
   let sections = [];
   let photoTarget = "";
+  let importPlan = null;
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -457,5 +458,364 @@
     e.target.reset();
     await loadStats();
     say("Сторінку додано. Щоб візити рахувались, на ній має бути track.js.");
+  });
+  function normName(value) {
+    return String(value || "")
+      .toLowerCase()
+      .replace(/ё/g, "е")
+      .replace(/[’`´]/g, "'")
+      .replace(/[«»]/g, '"')
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  function decodeXml(value) {
+    return String(value || "")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&apos;/g, "'")
+      .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
+      .replace(/&amp;/g, "&");
+  }
+  async function inflateRaw(bytes) {
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  async function readZip(bytes) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const files = {};
+    let offset = 0;
+    while (offset + 30 <= bytes.length) {
+      if (view.getUint32(offset, true) !== 0x04034b50) break;
+      const method = view.getUint16(offset + 8, true);
+      const size = view.getUint32(offset + 18, true);
+      const nameLen = view.getUint16(offset + 26, true);
+      const extraLen = view.getUint16(offset + 28, true);
+      const nameAt = offset + 30;
+      const name = new TextDecoder().decode(bytes.subarray(nameAt, nameAt + nameLen));
+      const dataAt = nameAt + nameLen + extraLen;
+      if (!size || dataAt + size > bytes.length) throw new Error("zip");
+      const slice = bytes.subarray(dataAt, dataAt + size);
+      let raw = slice;
+      if (method === 8) raw = await inflateRaw(slice);
+      else if (method !== 0) throw new Error("zip");
+      files[name] = new TextDecoder("utf-8").decode(raw);
+      offset = dataAt + size;
+    }
+    return files;
+  }
+  function sharedStrings(xml) {
+    const out = [];
+    String(xml || "").split(/<si\b/).slice(1).forEach((chunk) => {
+      const texts = [];
+      const re = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g;
+      let match;
+      while ((match = re.exec(chunk))) texts.push(decodeXml(match[1]));
+      out.push(texts.join(""));
+    });
+    return out;
+  }
+  function sheetRows(xml, strings) {
+    const rows = [];
+    const re = /<row\b[^>]*>([\s\S]*?)<\/row>/g;
+    let match;
+    while ((match = re.exec(xml || ""))) {
+      const cells = {};
+      const cellRe = /<c\b([^>]*?)\/>|<c\b([^>]*)>([\s\S]*?)<\/c>/g;
+      let cell;
+      while ((cell = cellRe.exec(match[1]))) {
+        const attrs = cell[1] || cell[2] || "";
+        const body = cell[3] || "";
+        const ref = (attrs.match(/\br="([A-Z]+)/) || [])[1] || "";
+        if (!ref) continue;
+        const kind = (attrs.match(/\bt="([^"]+)"/) || [])[1] || "";
+        let value = "";
+        if (kind === "inlineStr") {
+          const texts = [];
+          const textRe = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g;
+          let text;
+          while ((text = textRe.exec(body))) texts.push(decodeXml(text[1]));
+          value = texts.join("");
+        } else {
+          const raw = (body.match(/<v>([\s\S]*?)<\/v>/) || [])[1] || "";
+          value = kind === "s" ? (strings[Number(raw)] || "") : raw;
+        }
+        cells[ref] = value;
+      }
+      rows.push(cells);
+    }
+    return rows;
+  }
+  function productsFromFiles(files) {
+    const strings = sharedStrings(files["xl/sharedStrings.xml"] || "");
+    const sheetName = Object.keys(files).find((name) => /xl\/worksheets\/sheet\d+\.xml$/.test(name));
+    if (!sheetName) throw new Error("sheet");
+    const rows = sheetRows(files[sheetName], strings);
+    const headerIndex = rows.findIndex((row) => Object.keys(row).some((key) => normName(row[key]) === "назва"));
+    if (headerIndex < 0) throw new Error("header");
+    const header = rows[headerIndex];
+    const column = (label) => Object.keys(header).find((key) => normName(header[key]) === normName(label)) || "";
+    const nameCol = column("Назва");
+    const priceCol = column("Ціна");
+    const categoryCol = column("Категорія");
+    const typeCol = column("Тип");
+    if (!nameCol || !priceCol) throw new Error("header");
+    const products = [];
+    rows.slice(headerIndex + 1).forEach((row) => {
+      const name = String(row[nameCol] || "").trim();
+      if (!name) return;
+      const type = typeCol ? String(row[typeCol] || "").trim() : "";
+      if (type && normName(type) !== "товар") return;
+      const price = Number(String(row[priceCol] || "").replace(",", "."));
+      if (!Number.isFinite(price)) return;
+      products.push({
+        name,
+        category: categoryCol ? String(row[categoryCol] || "").trim() : "",
+        price,
+      });
+    });
+    return products;
+  }
+  function excludedProduct(name, category) {
+    const cat = normName(category);
+    const title = normName(name);
+    if (cat === "тара") return true;
+    if (/(^|[^a-zа-яіїєґ])пакет/.test(title)) return true;
+    if (/наклей|стікер|стикер|етикетк/.test(title)) return true;
+    if (/(^|[^a-zа-яіїєґ])тара([^a-zа-яіїєґ]|$)/.test(title)) return true;
+    return false;
+  }
+  function shopGroup(category) {
+    const cat = normName(category);
+    if (cat === "газовані напої" || cat === "холодні напої" || cat === "пиво") return "Напої";
+    if (cat === "попкорн та солодка вата") return "Снек";
+    return category || "Інше";
+  }
+  function packMeta(name) {
+    const match = String(name).match(/(\d+(?:[.,]\d+)?)\s*(кг|г|мл|л)(?![а-яіїєґa-z])/i);
+    if (!match) return "";
+    return match[1].replace(".", ",") + " " + match[2].toLowerCase();
+  }
+  function fieldsForNew(row) {
+    const pack = packMeta(row.name);
+    if (pack) return { unit: "шт", meta: pack };
+    const weighed = ["риба", "рибка", "морепродукти", "ікра", "м'ясні слайси", "сир", "арахіс"];
+    if (weighed.indexOf(normName(row.category)) >= 0) return { unit: "100 г", meta: "100-150 гр" };
+    return { unit: "шт", meta: "" };
+  }
+  function foldName(value) {
+    return normName(value)
+      .replace(/прінглс/g, "pringles")
+      .replace(/кока-кола|кока кола/g, "coca-cola")
+      .replace(/кофе/g, "кава")
+      .replace(/коктель/g, "коктейль")
+      .replace(/міні/g, "mini")
+      .replace(/["']/g, " ")
+      .replace(/[^a-zа-яіїєґ0-9]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  function nameTokens(value) {
+    return foldName(value).split(" ").filter((part) => part.length > 1 && !/^\d+$/.test(part));
+  }
+  function similarItem(name) {
+    const left = nameTokens(name);
+    if (!left.length) return "";
+    let best = "";
+    let bestScore = 0;
+    sections.forEach((section) => {
+      (section.items || []).forEach((item) => {
+        const right = nameTokens(item.name);
+        if (!right.length) return;
+        const set = new Set(right);
+        const shared = left.filter((part) => set.has(part)).length;
+        const union = new Set(left.concat(right)).size;
+        const score = union ? shared / union : 0;
+        if (score > bestScore) {
+          bestScore = score;
+          best = item.name || "";
+        }
+      });
+    });
+    return bestScore >= 0.6 ? best : "";
+  }
+  function planImport(products) {
+    const byName = new Map();
+    sections.forEach((section) => {
+      (section.items || []).forEach((item) => {
+        const key = normName(item.name);
+        const list = byName.get(key) || [];
+        list.push(item);
+        byName.set(key, list);
+      });
+    });
+    const used = new Set();
+    const changes = [];
+    const fresh = [];
+    let skipped = 0;
+    let same = 0;
+    products.forEach((product) => {
+      if (excludedProduct(product.name, product.category)) {
+        skipped += 1;
+        return;
+      }
+      const hits = (byName.get(normName(product.name)) || []).filter((item) => !used.has(item));
+      if (!hits.length) {
+        fresh.push(Object.assign({ key: "n" + fresh.length }, product));
+        return;
+      }
+      hits.forEach((item) => {
+        used.add(item);
+        const old = Number(item.price);
+        const blocked = !!(item.sizes && item.sizes.length);
+        if (!blocked && Number.isFinite(old) && Math.abs(old - product.price) <= 0.009) {
+          same += 1;
+          return;
+        }
+        changes.push({
+          key: "c" + changes.length,
+          item,
+          name: product.name,
+          price: product.price,
+          old,
+          blocked,
+        });
+      });
+    });
+    return { changes, fresh, skipped, same };
+  }
+  function ensureVitryna() {
+    let section = sections.find((entry) => entry.id === "vitryna")
+      || sections.find((entry) => normName(entry.title) === "вітрина");
+    if (section) return section;
+    section = { id: "vitryna", title: "Вітрина", items: [] };
+    sections.push(section);
+    return section;
+  }
+  function closeImport() {
+    importPlan = null;
+    $("#importModal").hidden = true;
+    $("#importBody").innerHTML = "";
+  }
+  function setChecks(prefix, on) {
+    document.querySelectorAll("#importBody input").forEach((input) => {
+      if (input.value.indexOf(prefix) === 0) input.checked = on;
+    });
+  }
+  function openImport(plan) {
+    importPlan = plan;
+    const prices = plan.changes.filter((row) => !row.blocked);
+    const blocked = plan.changes.filter((row) => row.blocked);
+    const parts = [];
+    parts.push('<div class="import-block"><h3>Зміна ціни (' + prices.length + ")</h3>");
+    if (!prices.length) parts.push('<p class="meta">Немає.</p>');
+    prices.forEach((row) => {
+      parts.push('<label class="import-row"><input type="checkbox" value="' + esc(row.key) + '" checked /><span>' + esc(row.item.name || row.name) + '</span><span class="import-price">' + money(row.old) + " → " + money(row.price) + "</span></label>");
+    });
+    parts.push("</div>");
+    if (blocked.length) {
+      parts.push('<div class="import-block"><h3>Кілька розмірів (' + blocked.length + ")</h3>");
+      blocked.forEach((row) => {
+        parts.push('<p class="meta">' + esc(row.item.name || "") + ": файл не змінює ціни розмірів.</p>");
+      });
+      parts.push("</div>");
+    }
+    parts.push('<div class="import-block"><h3>Нові позиції (' + plan.fresh.length + ")</h3>");
+    if (!plan.fresh.length) parts.push('<p class="meta">Немає.</p>');
+    plan.fresh.forEach((row) => {
+      const fields = fieldsForNew(row);
+      const like = similarItem(row.name);
+      const hint = like ? '<span class="import-hint">Схоже на «' + esc(like) + "». Не ставте галочку, якщо це той самий товар.</span>" : "";
+      const where = esc(shopGroup(row.category)) + " · " + esc(fields.unit) + (fields.meta ? " · " + esc(fields.meta) : "");
+      parts.push('<label class="import-row"><input type="checkbox" value="' + esc(row.key) + '" /><span>' + esc(row.name) + hint + '<span class="import-hint">' + where + '</span></span><span class="import-price">' + money(row.price) + "</span></label>");
+    });
+    parts.push("</div>");
+    $("#importSummary").textContent = "Тару, наклейки і пакети пропущено: " + plan.skipped + ". Без змін: " + plan.same + ".";
+    $("#importBody").innerHTML = parts.join("");
+    $("#importAll").disabled = !prices.length;
+    $("#importModal").hidden = false;
+  }
+  async function applyImport(mode) {
+    if (!importPlan) return;
+    if (importPlan.applied) {
+      try {
+        await save();
+        const done = importPlan.done;
+        closeImport();
+        say(done);
+      } catch (err) {
+        console.warn(err);
+        say("Зміни на екрані є, але зберегти не вдалося.");
+      }
+      return;
+    }
+    const chosen = new Set(Array.from(document.querySelectorAll("#importBody input:checked")).map((input) => input.value));
+    const priceRows = importPlan.changes.filter((row) => !row.blocked && (mode === "all" || chosen.has(row.key)));
+    const newRows = mode === "all" ? [] : importPlan.fresh.filter((row) => chosen.has(row.key));
+    if (!priceRows.length && !newRows.length) {
+      say("Нічого не обрано.");
+      return;
+    }
+    const question = mode === "all"
+      ? "Оновити ціни у " + priceRows.length + " позицій?"
+      : "Оновити " + priceRows.length + " цін і додати " + newRows.length + " позицій?";
+    if (!confirm(question)) return;
+    priceRows.forEach((row) => { row.item.price = row.price; });
+    if (newRows.length) {
+      const section = ensureVitryna();
+      section.items = section.items || [];
+      newRows.forEach((row, index) => {
+        const fields = fieldsForNew(row);
+        section.items.push({
+          id: "item-" + Date.now().toString(36) + "-" + index,
+          name: row.name,
+          price: row.price,
+          unit: fields.unit,
+          meta: fields.meta,
+          group: shopGroup(row.category),
+          photo: "",
+        });
+      });
+    }
+    importPlan.applied = true;
+    importPlan.done = "Оновлено цін: " + priceRows.length + ". Додано: " + newRows.length + ".";
+    paintRows();
+    try {
+      await save();
+      const done = importPlan.done;
+      closeImport();
+      say(done);
+    } catch (err) {
+      console.warn(err);
+      say("Зміни на екрані є, але зберегти не вдалося.");
+    }
+  }
+  $("#importBtn").addEventListener("click", () => $("#importFile").click());
+  $("#importFile").addEventListener("change", async (event) => {
+    const file = event.target.files && event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const products = productsFromFiles(await readZip(bytes));
+      if (!products.length) {
+        say("У файлі немає товарів.");
+        return;
+      }
+      openImport(planImport(products));
+    } catch (err) {
+      console.warn(err);
+      say("Не вдалося прочитати файл. Потрібен xlsx з Poster: колонки Назва і Ціна.");
+    }
+  });
+  $("#importAll").addEventListener("click", () => applyImport("all"));
+  $("#importChosen").addEventListener("click", () => applyImport("chosen"));
+  $("#importCancel").addEventListener("click", closeImport);
+  $("#importPriceAll").addEventListener("click", () => setChecks("c", true));
+  $("#importPriceNone").addEventListener("click", () => setChecks("c", false));
+  $("#importNewAll").addEventListener("click", () => setChecks("n", true));
+  $("#importNewNone").addEventListener("click", () => setChecks("n", false));
+  $("#importModal").addEventListener("click", (event) => {
+    if (event.target === $("#importModal")) closeImport();
   });
 })();

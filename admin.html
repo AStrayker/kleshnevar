@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Клешневар — товари і статистика</title>
   <link rel="stylesheet" href="styles.css?v=261210b" />
-  <link rel="stylesheet" href="admin.css?v=261214a" />
+  <link rel="stylesheet" href="admin.css?v=261216a" />
   <link rel="icon" href="ico.svg" />
 </head>
 <body>
@@ -30,10 +30,12 @@
     <div id="panel" hidden>
       <div class="admin-tools">
         <button class="btn btn-primary" type="button" id="publishBtn">Опублікувати меню</button>
+        <button class="btn btn-ghost" type="button" id="importBtn">Завантажити ціни</button>
+        <input id="importFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
         <button class="btn btn-ghost" type="button" id="logoutBtn">Вийти</button>
       </div>
       <h2>Усі товари</h2>
-      <p class="meta">Натисніть ціну, назву, тару або вагу, щоб замінити. У раків кожен розмір має свою ціну. Порожнє поле лишає стару ціну. Фото змінюється кліком по знімку.</p>
+      <p class="meta">Натисніть ціну, назву, тару або вагу, щоб замінити. У раків кожен розмір має свою ціну. Порожнє поле лишає стару ціну. Фото змінюється кліком по знімку. Файл Poster показує нові позиції і зміну ціни. Тара, наклейки і пакети у список не потрапляють.</p>
       <form id="addForm" class="admin-tools">
         <input name="name" required placeholder="Назва" />
         <input name="price" required type="number" min="0" step="0.01" placeholder="Ціна" />
@@ -68,6 +70,24 @@
       <div id="admins"></div>
       <p class="meta" id="status"></p>
     </div>
+    <div id="importModal" class="auth-modal" hidden>
+      <div class="auth-card import-card">
+        <h2>Імпорт цін</h2>
+        <p class="meta" id="importSummary"></p>
+        <div class="import-links">
+          <button type="button" class="linkish" id="importPriceAll">Усі ціни</button>
+          <button type="button" class="linkish" id="importPriceNone">Жодної ціни</button>
+          <button type="button" class="linkish" id="importNewAll">Усі нові</button>
+          <button type="button" class="linkish" id="importNewNone">Жодної нової</button>
+        </div>
+        <div id="importBody"></div>
+        <div class="import-actions">
+          <button class="btn btn-primary" type="button" id="importAll">Оновити всі ціни</button>
+          <button class="btn btn-ghost" type="button" id="importChosen">Оновити обрані</button>
+          <button class="btn btn-ghost" type="button" id="importCancel">Скасувати</button>
+        </div>
+      </div>
+    </div>
   </main>
   <script src="catalog.js"></script>
   <script src="config.secrets.example.js"></script>
@@ -75,6 +95,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-storage-compat.js"></script>
-  <script src="admin.js?v=261215a"></script>
+  <script src="admin.js?v=261216a"></script>
 </body>
 </html>
