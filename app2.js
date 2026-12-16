@@ -714,7 +714,7 @@
   function wrapCard(item, inner) {
     const drag = editMode && isAdmin ? ' draggable="true"' : "";
     return `<article class="card${item.hidden ? " card-hidden" : ""}" data-id="${esc(item.id)}"${drag}>
-      <div class="card-photo" style="background-image:url('${esc(item.photo || "")}')"></div>
+      <div class="card-photo">${item.photo ? `<img src="${esc(item.photo)}" alt="" loading="lazy" decoding="async">` : ""}</div>
       <div class="card-body">${inner}${editTools(item)}</div>
     </article>`;
   }
