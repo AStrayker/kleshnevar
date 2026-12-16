@@ -192,15 +192,40 @@ html, body { touch-action: manipulation; }
   font-weight: 700;
 }
 .thumb-preview { width: 100%; height: 140px; border-radius: 12px; background: #000 center/cover no-repeat; }
-.import-card {
-  width: min(860px, 100%);
-  max-height: min(88vh, 900px);
+#importModal.auth-modal {
+  padding: 0;
   display: flex;
-  flex-direction: column;
+  background: #070708;
 }
 #importModal[hidden] { display: none !important; }
+.import-card {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 22px 14px;
+}
 .import-card .btn { width: auto; }
-#importBody { overflow: auto; min-height: 0; }
+#importBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 28px;
+  align-content: start;
+}
+#importBody .import-wide { grid-column: 1 / -1; }
+@media (max-width: 860px) {
+  #importBody { grid-template-columns: 1fr; }
+}
 .import-links, .import-actions { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
 .import-block { display: grid; gap: 4px; margin: 14px 0; }
 .import-block h3 { margin: 0 0 4px; font-size: 16px; }

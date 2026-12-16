@@ -696,6 +696,7 @@
     importPlan = null;
     $("#importModal").hidden = true;
     $("#importBody").innerHTML = "";
+    document.body.style.overflow = "";
   }
   function setChecks(prefix, on) {
     document.querySelectorAll("#importBody input").forEach((input) => {
@@ -714,7 +715,7 @@
     });
     parts.push("</div>");
     if (blocked.length) {
-      parts.push('<div class="import-block"><h3>Кілька розмірів (' + blocked.length + ")</h3>");
+      parts.push('<div class="import-block import-wide"><h3>Кілька розмірів (' + blocked.length + ")</h3>");
       blocked.forEach((row) => {
         parts.push('<p class="meta">' + esc(row.item.name || "") + ": файл не змінює ціни розмірів.</p>");
       });
@@ -733,6 +734,7 @@
     $("#importSummary").textContent = "Тару, наклейки і пакети пропущено: " + plan.skipped + ". Без змін: " + plan.same + ".";
     $("#importBody").innerHTML = parts.join("");
     $("#importAll").disabled = !prices.length;
+    document.body.style.overflow = "hidden";
     $("#importModal").hidden = false;
   }
   async function applyImport(mode) {
