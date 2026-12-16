@@ -11,6 +11,10 @@
     :root { --hot: #ff2a18; --gold: #ff2a18; --line: #ff2a18; --ink: #090807; }
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; background: #050403; color: #fff; font-family: Manrope, system-ui, sans-serif; overflow: hidden; }
+    #ytv { position: fixed; inset: 0; z-index: 80; background: #000; }
+    #ytv[hidden] { display: none; }
+    #ytv .slot { position: absolute; inset: 0; opacity: 0; }
+    #ytv .slot iframe { position: absolute; width: 100%; height: 100%; border: 0; pointer-events: none; }
     button { font: inherit; color: inherit; cursor: pointer; }
     .stage {
       width: 1280px; height: 720px; position: absolute; left: 50%; top: 50%;
@@ -125,6 +129,10 @@
       <span class="order">ЗАМОВЛЕННЯ</span>
       <a class="phone" href="tel:+380636503959">+380 63 650 39 59</a>
     </footer>
+  </div>
+  <div id="ytv" hidden>
+    <div class="slot" id="ytv-slot-a"><div id="ytv-a"></div></div>
+    <div class="slot" id="ytv-slot-b"><div id="ytv-b"></div></div>
   </div>
   <script>
     const CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vThtiqc3OtXf4aXEqRa4KkpPaCIbQ0WSnLplw2QdS0EcfMrXKkjZ0j2ro5qK-bCtsNH8ONIVIFUTc2o/pub?gid=75204837&single=true&output=csv";
@@ -303,6 +311,9 @@
       audio.setAttribute("playsinline", "");
       audio.volume = 0.8;
       document.body.appendChild(audio);
+      document.addEventListener("kv-ytv", () => {
+        if (window.KV_YTV_HOLD) audio.pause();
+      });
       let key = "";
       let mode = "off";
       let list = [];
@@ -329,6 +340,11 @@
         }
       });
       function apply(data) {
+        if (window.KV_YTV_HOLD) {
+          audio.pause();
+          key = "";
+          return;
+        }
         const nextKey = [data.mode, data.track || "", data.stamp || ""].join("|");
         if (nextKey === key) {
           if (data.mode !== "off" && audio.paused && !audio.ended) playFile(audio.getAttribute("data-file"));
@@ -362,6 +378,241 @@
       setInterval(pollMusic, 2000);
     }
     startHallMusic((new URLSearchParams(location.search).get("bot") || "https://kleshnevartelegrambot-production.up.railway.app").replace(/\/$/, ""));
+  </script>
+  <script>
+    (function () {
+      const root = document.getElementById("ytv");
+      const slots = [document.getElementById("ytv-slot-a"), document.getElementById("ytv-slot-b")];
+      const players = [null, null];
+      const fxBase = (new URLSearchParams(location.search).get("bot") || "https://kleshnevartelegrambot-production.up.railway.app").replace(/\/$/, "");
+      let ids = [];
+      let index = 0;
+      let active = 0;
+      let holdMode = "off";
+      let appliedMode = "off";
+      let listStamp = "";
+      let fading = false;
+      let fadeTimer = 0;
+      let waitTimer = 0;
+      let openTimer = 0;
+      let skips = 0;
+      let built = null;
+
+      function hold(on) {
+        window.KV_YTV_HOLD = on;
+        document.dispatchEvent(new Event("kv-ytv"));
+      }
+      function clearFade() {
+        if (fadeTimer) clearInterval(fadeTimer);
+        if (waitTimer) clearInterval(waitTimer);
+        if (openTimer) clearTimeout(openTimer);
+        fadeTimer = 0;
+        waitTimer = 0;
+        openTimer = 0;
+        fading = false;
+      }
+      function stopPlayer(player) {
+        try { player.pauseVideo(); } catch (err) {}
+        try { player.stopVideo(); } catch (err) {}
+      }
+      function shutdown() {
+        clearFade();
+        root.hidden = true;
+        slots.forEach((slot) => { slot.style.opacity = "0"; });
+        players.forEach((player) => { if (player) stopPlayer(player); });
+        ids = [];
+        index = 0;
+      }
+      function onState(event) {
+        if (holdMode === "pause" && event.data === window.YT.PlayerState.PLAYING) {
+          try { event.target.pauseVideo(); } catch (err) {}
+          return;
+        }
+        if (holdMode !== "play" || fading) return;
+        if (event.data === window.YT.PlayerState.ENDED && event.target === players[active]) crossTo(index + 1);
+      }
+      function onError(event) {
+        if (holdMode !== "play" || ids.length < 2) return;
+        skips += 1;
+        if (skips > ids.length) {
+          hold(false);
+          holdMode = "off";
+          appliedMode = "off";
+          shutdown();
+          return;
+        }
+        if (fading && event.target === players[1 - active]) {
+          const skip = index + 2;
+          clearFade();
+          try { players[1 - active].stopVideo(); } catch (err) {}
+          crossTo(skip);
+          return;
+        }
+        if (!fading && event.target === players[active]) crossTo(index + 1);
+      }
+      function ensure() {
+        if (built) return built;
+        built = new Promise((resolve) => {
+          function make() {
+            let left = 2;
+            function done() { left -= 1; if (!left) resolve(); }
+            const opts = {
+              width: "100%",
+              height: "100%",
+              playerVars: {
+                autoplay: 1,
+                controls: 0,
+                rel: 0,
+                modestbranding: 1,
+                playsinline: 1,
+                disablekb: 1,
+                fs: 0,
+                iv_load_policy: 3,
+                origin: location.origin,
+              },
+              events: { onReady: done, onStateChange: onState, onError: onError },
+            };
+            players[0] = new YT.Player("ytv-a", opts);
+            players[1] = new YT.Player("ytv-b", opts);
+          }
+          if (window.YT && YT.Player) make();
+          else {
+            const prev = window.onYouTubeIframeAPIReady;
+            window.onYouTubeIframeAPIReady = function () {
+              if (typeof prev === "function") prev();
+              make();
+            };
+            const tag = document.createElement("script");
+            tag.src = "https://www.youtube.com/iframe_api";
+            document.head.appendChild(tag);
+          }
+        });
+        return built;
+      }
+      function showFirst() {
+        clearFade();
+        root.hidden = false;
+        active = 0;
+        index = 0;
+        slots[0].style.opacity = "1";
+        slots[1].style.opacity = "0";
+        try { players[1].stopVideo(); } catch (err) {}
+        try {
+          players[0].setVolume(100);
+          players[0].loadVideoById(ids[0]);
+        } catch (err) {}
+        if (holdMode === "pause") {
+          try { players[0].pauseVideo(); } catch (err) {}
+        }
+      }
+      function pauseCurrent() {
+        clearFade();
+        const visible = parseFloat(slots[1].style.opacity || "0") > parseFloat(slots[0].style.opacity || "0") ? 1 : 0;
+        active = visible;
+        players.forEach((player) => { try { player.pauseVideo(); } catch (err) {} });
+      }
+      function resumeCurrent() {
+        if (!players[active]) return;
+        slots[active].style.opacity = "1";
+        slots[1 - active].style.opacity = "0";
+        try {
+          players[1 - active].pauseVideo();
+          players[active].setVolume(100);
+          players[active].playVideo();
+        } catch (err) {}
+      }
+      function crossTo(nextIndex) {
+        if (fading || holdMode !== "play" || !ids.length || !players[0] || !players[1]) return;
+        const next = ((nextIndex % ids.length) + ids.length) % ids.length;
+        const incoming = 1 - active;
+        const outgoing = active;
+        fading = true;
+        try { players[incoming].setVolume(0); } catch (err) {}
+        try { players[incoming].loadVideoById(ids[next]); } catch (err) {}
+        let opened = false;
+        function ramp() {
+          if (opened || holdMode !== "play") return;
+          opened = true;
+          if (waitTimer) { clearInterval(waitTimer); waitTimer = 0; }
+          if (openTimer) { clearTimeout(openTimer); openTimer = 0; }
+          let step = 0;
+          fadeTimer = setInterval(() => {
+            if (holdMode !== "play") { clearFade(); return; }
+            step += 1;
+            const t = step / 10;
+            slots[outgoing].style.opacity = String(1 - t);
+            slots[incoming].style.opacity = String(t);
+            try { players[outgoing].setVolume(Math.round(100 - 70 * t)); } catch (err) {}
+            try { players[incoming].setVolume(Math.round(100 * t)); } catch (err) {}
+            if (step < 10) return;
+            clearInterval(fadeTimer);
+            fadeTimer = 0;
+            try { players[outgoing].pauseVideo(); } catch (err) {}
+            slots[outgoing].style.opacity = "0";
+            slots[incoming].style.opacity = "1";
+            try { players[incoming].setVolume(100); } catch (err) {}
+            active = incoming;
+            index = next;
+            fading = false;
+            skips = 0;
+          }, 110);
+        }
+        waitTimer = setInterval(() => {
+          let state = -1;
+          try { state = players[incoming].getPlayerState(); } catch (err) {}
+          if (window.YT && state === YT.PlayerState.PLAYING) ramp();
+        }, 80);
+        openTimer = setTimeout(ramp, 2200);
+      }
+      function apply(data) {
+        const mode = data.mode || "off";
+        const stamp = data.listStamp || "";
+        const list = Array.isArray(data.ids) ? data.ids.filter(Boolean) : [];
+        if (mode === "off" || !list.length) {
+          hold(false);
+          holdMode = "off";
+          appliedMode = "off";
+          listStamp = stamp;
+          if (players[0]) shutdown();
+          return;
+        }
+        hold(true);
+        holdMode = mode;
+        if (stamp !== listStamp) {
+          listStamp = stamp;
+          ids = list.slice();
+          appliedMode = mode;
+          const ticket = stamp;
+          ensure().then(() => {
+            if (listStamp !== ticket || holdMode === "off") return;
+            showFirst();
+          });
+          return;
+        }
+        if (mode === appliedMode || !players[0]) return;
+        appliedMode = mode;
+        if (mode === "pause") pauseCurrent();
+        else resumeCurrent();
+      }
+      function poll() {
+        fetch(fxBase + "/youtube", { cache: "no-store" })
+          .then((res) => res.ok ? res.json() : null)
+          .then((data) => { if (data && data.ok) apply(data); })
+          .catch(() => {});
+      }
+      setInterval(() => {
+        if (holdMode !== "play" || fading || !players[active] || ids.length < 1) return;
+        let dur = 0;
+        let cur = 0;
+        try {
+          dur = players[active].getDuration() || 0;
+          cur = players[active].getCurrentTime() || 0;
+        } catch (err) { return; }
+        if (dur > 3 && dur - cur <= 1.2) crossTo(index + 1);
+      }, 500);
+      poll();
+      setInterval(poll, 1500);
+    })();
   </script>
 </body>
 </html>
