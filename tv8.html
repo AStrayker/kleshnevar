@@ -709,6 +709,7 @@
           audio.src = url;
           audio.setAttribute("data-file", file);
         }
+        audio.autoplay = true;
         const attempt = audio.play();
         if (attempt && attempt.catch) attempt.catch(() => {});
       }
