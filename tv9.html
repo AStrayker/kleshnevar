@@ -11,12 +11,12 @@
     :root { --hot: #ff2a18; --gold: #ff2a18; --line: #ff2a18; --ink: #090807; }
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; background: #050403; color: #fff; font-family: Manrope, system-ui, sans-serif; overflow: hidden; }
-    #ytv { position: fixed; left: 0; bottom: 0; width: 160px; height: 90px; opacity: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+    #ytv { position: fixed; left: 0; top: 0; width: 640px; height: 360px; opacity: 1; overflow: hidden; pointer-events: none; z-index: 0; }
     #ytv[hidden] { display: none; }
-    #ytv iframe { width: 160px; height: 90px; border: 0; }
+    #ytv iframe { width: 640px; height: 360px; border: 0; }
     button { font: inherit; color: inherit; cursor: pointer; }
     .stage {
-      width: 1280px; height: 720px; position: absolute; left: 50%; top: 50%;
+      width: 1280px; height: 720px; position: absolute; left: 50%; top: 50%; z-index: 1;
       transform: translate(-50%, -50%) scale(var(--sx, 1), var(--sy, 1));
       background:
         radial-gradient(280px 640px at -40px 50%, rgba(255, 72, 12, .42), transparent 70%),
@@ -284,14 +284,16 @@
         .then((res) => res.ok ? res.json() : null)
         .then((data) => {
           if (!data) return;
+          let reload = false;
+          (data.events || []).forEach((ev) => {
+            if (ev.kind === "reload-tv9") reload = true;
+          });
           const cursor = Number(data.cursor || 0);
           if (cursor > hallAfter) {
             hallAfter = cursor;
             try { sessionStorage.setItem("tv9-fx", String(hallAfter)); } catch (err) {}
           }
-          (data.events || []).forEach((ev) => {
-            if (ev.kind === "reload-tv9") location.reload();
-          });
+          if (reload) location.reload();
         })
         .catch(() => {});
     }
@@ -328,12 +330,14 @@
         index = (index + 1) % list.length;
         playFile(list[index].file);
       });
-      document.addEventListener("pointerdown", () => {
-        if (mode !== "off" && audio.paused && !audio.ended) {
-          const attempt = audio.play();
-          if (attempt && attempt.catch) attempt.catch(() => {});
-        }
-      });
+      function nudge() {
+        if (mode === "off" || !audio.paused || audio.ended) return;
+        const attempt = audio.play();
+        if (attempt && attempt.catch) attempt.catch(() => {});
+      }
+      document.addEventListener("pointerdown", nudge, true);
+      document.addEventListener("keydown", nudge, true);
+      document.addEventListener("touchstart", nudge, true);
       function apply(data) {
         if (window.KV_YTV_HOLD) {
           audio.pause();
@@ -421,6 +425,7 @@
         index = 0;
       }
       function onState(event) {
+        if (event.data === window.YT.PlayerState.PLAYING && holdMode === "play") hold(true);
         if (holdMode === "pause" && event.data === window.YT.PlayerState.PLAYING) {
           try { event.target.pauseVideo(); } catch (err) {}
           return;
@@ -429,7 +434,11 @@
         if (event.data === window.YT.PlayerState.ENDED && event.target === players[active]) crossTo(index + 1);
       }
       function onError(event) {
-        if (holdMode !== "play" || ids.length < 2) return;
+        if (holdMode !== "play") return;
+        if (ids.length < 2) {
+          hold(false);
+          return;
+        }
         skips += 1;
         if (skips > ids.length) {
           hold(false);
@@ -454,8 +463,8 @@
             let left = 2;
             function done() { left -= 1; if (!left) resolve(); }
             const opts = {
-              width: 160,
-              height: 90,
+              width: 640,
+              height: 360,
               playerVars: {
                 autoplay: 1,
                 controls: 0,
@@ -568,7 +577,7 @@
           if (players[0]) shutdown();
           return;
         }
-        hold(true);
+        if (mode === "pause") hold(true);
         holdMode = mode;
         if (stamp !== listStamp) {
           listStamp = stamp;

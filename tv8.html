@@ -642,17 +642,10 @@
         .then((res) => res.ok ? res.json() : null)
         .then((data) => {
           if (!data) return;
+          let reload = false;
           (data.events || []).forEach((ev) => {
-            if (ev.kind === "reload-tv8") {
-              const next = Number(data.cursor || ev.id || 0);
-              if (next > fxAfter) {
-                fxAfter = next;
-                try { sessionStorage.setItem("tv10-fx", String(fxAfter)); } catch (err) {}
-              }
-              location.reload();
-              return;
-            }
-            if (ev.kind === "boom") playBoom("hit");
+            if (ev.kind === "reload-tv8") reload = true;
+            else if (ev.kind === "boom") playBoom("hit");
             else if (ev.kind === "boom1") playBoom("pass");
           });
           const cursor = Number(data.cursor || 0);
@@ -660,6 +653,7 @@
             fxAfter = cursor;
             try { sessionStorage.setItem("tv10-fx", String(fxAfter)); } catch (err) {}
           }
+          if (reload) location.reload();
         })
         .catch(() => {})
         .then(() => { fxBusy = false; });
@@ -723,12 +717,14 @@
         index = (index + 1) % list.length;
         playFile(list[index].file);
       });
-      document.addEventListener("pointerdown", () => {
-        if (mode !== "off" && audio.paused && !audio.ended) {
-          const attempt = audio.play();
-          if (attempt && attempt.catch) attempt.catch(() => {});
-        }
-      });
+      function nudge() {
+        if (mode === "off" || !audio.paused || audio.ended) return;
+        const attempt = audio.play();
+        if (attempt && attempt.catch) attempt.catch(() => {});
+      }
+      document.addEventListener("pointerdown", nudge, true);
+      document.addEventListener("keydown", nudge, true);
+      document.addEventListener("touchstart", nudge, true);
       function apply(data) {
         const nextKey = [data.mode, data.track || "", data.stamp || ""].join("|");
         if (nextKey === key) {
