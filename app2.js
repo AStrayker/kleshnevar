@@ -56,6 +56,49 @@
   let lastWrite = "";
   let draggingSectionId = "";
 
+  function kyivDay() {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Kyiv", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  }
+  function promoActive() {
+    const day = kyivDay();
+    return day >= "2026-12-17" && day <= "2026-12-31";
+  }
+  function shrimpSale(item) {
+    if (!promoActive() || !item) return null;
+    const id = String(item.id || "");
+    const name = String(item.name || "");
+    const sauce = id === "shrimp-sauce-cream" || id === "shrimp-sauce-tomyum" || id === "sauce-cream" || id === "sauce-tomyum"
+      || name === "Креветки соус вершковий" || name === "Креветка соус Вершковий"
+      || name === "Креветка соус Том Ям" || name === "Креветки соус Том Ям";
+    if (sauce) return { now: 1099 };
+    if (id.indexOf("sauce") >= 0) return null;
+    const flavor = item.kind === "shrimp" && (SHRIMP_FLAVORS.indexOf(item.meta) >= 0 || id.indexOf("shrimp-") === 0);
+    return flavor ? { now: 899 } : null;
+  }
+  function chargePrice(item) {
+    const sale = shrimpSale(item);
+    return sale ? sale.now : item.price;
+  }
+  function shrimpPriceHtml(item) {
+    const unit = esc(item.unit || "кг");
+    const sale = shrimpSale(item);
+    const current = Number(item.price);
+    if (!sale || !Number.isFinite(current) || Math.abs(current - sale.now) < 0.01) {
+      return money(sale ? sale.now : item.price) + "/" + unit;
+    }
+    return '<s class="was">' + money(current) + '</s><span class="now">' + money(sale.now) + "</span>/" + unit;
+  }
+  function paintShrimpPromo() {
+    const note = document.querySelector("#krevetky .sec-head p");
+    if (!note || document.activeElement === note) return;
+    const text = note.textContent || "";
+    if (!promoActive()) {
+      if (note.querySelector(".now")) note.textContent = "999 грн/кг · обирайте бульйон";
+      return;
+    }
+    if (text.indexOf("999") < 0 && text.indexOf("899") < 0) return;
+    note.innerHTML = '<s class="was">999 грн</s> <span class="now">899 грн</span>/кг · обирайте бульйон';
+  }
   function money(n) {
     const v = Math.round(Number(n) * 100) / 100;
     return new Intl.NumberFormat("uk-UA", {
@@ -722,7 +765,7 @@
     return wrapCard(item, `
       <div class="row-between">
         <h3>${esc(item.name || "Креветки")}</h3>
-        <div class="price">${money(item.price)}/${esc(item.unit || "кг")}</div>
+        <div class="price">${shrimpPriceHtml(item)}</div>
       </div>
       <p class="meta">${esc(item.meta || "")}</p>
       <div class="qty">
@@ -894,6 +937,7 @@
         grid.innerHTML = items.map(renderItem).join("");
       }
     });
+    paintShrimpPromo();
   }
   function scheduleSave() {
     clearTimeout(scheduleSave.timer);
@@ -1181,7 +1225,7 @@
       const item = findItem(card.dataset.id);
       if (!item) return;
       const kg = Math.max(1, Math.round(parseQty(card.querySelector(".qty-val").textContent)));
-      addItem({ id: item.id, title: item.name || "Креветки", extra: item.meta || "", kg, price: item.price, unit: item.unit || "кг" });
+      addItem({ id: item.id, title: item.name || "Креветки", extra: item.meta || "", kg, price: chargePrice(item), unit: item.unit || "кг" });
       return;
     }
     const cray = e.target.closest(".add-cray");
