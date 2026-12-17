@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Клешневар — TV10</title>
+  <title>Клешневар — Акція</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Marck+Script&family=Oswald:wght@500;600;700&family=Rubik+Wet+Paint&display=swap" rel="stylesheet" />
@@ -26,8 +26,8 @@
         radial-gradient(300px 480px at 1300px 50%, rgba(255, 64, 10, .32), transparent 70%),
         radial-gradient(640px 140px at 50% 100%, rgba(90, 28, 8, .55), transparent 72%),
         var(--ink);
-      display: grid; grid-template-rows: 112px minmax(0, 1fr) 56px;
-      padding: 14px 26px 8px;
+      display: grid; grid-template-rows: 96px 42px minmax(0, 1fr) 56px;
+      padding: 8px 26px 8px;
       user-select: none;
     }
     .head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
@@ -37,7 +37,24 @@
     .words { margin: 0; color: var(--price); font-family: "Marck Script", cursive; font-size: 26px; line-height: .92; position: relative; }
     .words::after { content: ""; position: absolute; left: 0; right: 8%; bottom: -3px; height: 3px; background: var(--hot); border-radius: 2px; transform: rotate(-7deg); }
     .brand { text-align: center; }
-    .word { border: 0; background: transparent; padding: 0; font-family: "Rubik Wet Paint", system-ui, sans-serif; font-size: 60px; line-height: .8; color: var(--hot); text-shadow: 0 2px 0 #7a0c08; }
+    .word { border: 0; background: transparent; padding: 0; font-family: "Rubik Wet Paint", system-ui, sans-serif; font-size: 52px; line-height: .8; color: var(--hot); text-shadow: 0 2px 0 #7a0c08; }
+    .sale { display: flex; align-items: center; justify-content: center; gap: 16px; }
+    .sale-mark {
+      font-family: "Rubik Wet Paint", system-ui, sans-serif; font-size: 34px; line-height: .8;
+      color: var(--hot); text-shadow: 0 2px 0 #7a0c08;
+    }
+    .sale-when {
+      font-family: Oswald, sans-serif; font-weight: 600; font-size: 28px; letter-spacing: .14em;
+      color: #fff; padding-bottom: 2px; border-bottom: 3px solid var(--hot);
+    }
+    .price.deal { display: flex; align-items: baseline; justify-content: flex-end; gap: 8px; }
+    .stack .price.deal { justify-content: flex-start; }
+    .flavor h3 { overflow: hidden; text-overflow: ellipsis; }
+    .price .was {
+      color: #f2f2f2; font-size: 22px; font-weight: 600; line-height: 1;
+      text-decoration: line-through; text-decoration-color: #ff2a18; text-decoration-thickness: 3px;
+    }
+    .price .now { color: #ffe14a; text-shadow: 0 2px 0 rgba(122, 12, 8, .65); }
     .navline { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px; color: #f4f4f4; font-family: Oswald, sans-serif; font-weight: 500; font-size: 16px; letter-spacing: .22em; }
     .navline i { display: block; height: 2px; width: 54px; background: var(--hot); font-style: normal; }
     .cols { min-height: 0; display: grid; grid-template-columns: .96fr 1.18fr .96fr; }
@@ -159,6 +176,10 @@
         <p class="words">смак<br>якість<br>задоволення</p>
       </div>
     </header>
+    <div class="sale">
+      <span class="sale-mark">Акція</span>
+      <span class="sale-when">з 17.12 — 31.12</span>
+    </div>
     <main class="cols">
       <section class="col left">
         <h2>Морські мікси</h2>
@@ -296,9 +317,18 @@
         const row = map[el.dataset.name];
         el.textContent = row ? String(row[0] || "").trim() : "";
       });
+      const promo = { cream: "899", classic: "899", tomato: "899", tomkha: "899", tomyum: "899", garlic: "899", sauce: "1099", sauceyum: "1099" };
       document.querySelectorAll("[data-key]").forEach((el) => {
         const row = map[el.dataset.key];
-        el.textContent = row ? money(row[3]) : "";
+        const current = row ? money(row[3]) : "";
+        const next = promo[el.dataset.key];
+        if (next && current) {
+          el.classList.add("deal");
+          el.innerHTML = '<s class="was">' + current + '</s><span class="now">' + next + " грн</span>";
+        } else {
+          el.classList.remove("deal");
+          el.textContent = current;
+        }
       });
       document.querySelectorAll("[data-weight]").forEach((el) => {
         const row = map[el.dataset.weight];
