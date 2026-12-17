@@ -107,6 +107,13 @@
     dropRoeSection(sections);
     paintRows();
   }
+  function formatStock(n) {
+    return new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 3 }).format(Number(n) || 0);
+  }
+  function stockNote(item) {
+    if (typeof item.stock !== "number" || !Number.isFinite(item.stock)) return "";
+    return `<div class="stock-note">залишок ${esc(formatStock(item.stock))}</div>`;
+  }
   function priceCell(item) {
     if (item.sizes && item.sizes.length) {
       const lines = item.sizes.map((size, index) => `<div class="variant-price">
@@ -114,9 +121,9 @@
           <span class="cell-edit" data-field="size-price" data-index="${index}">${money(size.price)}</span>
           <button type="button" data-drop-size="${esc(item.id)}" data-index="${index}" aria-label="Прибрати розмір">×</button>
         </div>`).join("");
-      return `<div class="variant-prices">${lines}<button type="button" class="linkish" data-add-size="${esc(item.id)}">Додати розмір</button></div>`;
+      return `<div class="variant-prices">${lines}<button type="button" class="linkish" data-add-size="${esc(item.id)}">Додати розмір</button></div>${stockNote(item)}`;
     }
-    return `<span class="cell-edit" data-field="price">${money(item.price)}</span>`;
+    return `<span class="cell-edit" data-field="price">${money(item.price)}</span>${stockNote(item)}`;
   }
   function paintRows() {
     const pick = $("#sectionPick");
@@ -546,22 +553,38 @@
     }
     return rows;
   }
-  function productsFromFiles(files) {
+  function workbookTable(files) {
     const strings = sharedStrings(files["xl/sharedStrings.xml"] || "");
     const sheetName = Object.keys(files).find((name) => /xl\/worksheets\/sheet\d+\.xml$/.test(name));
     if (!sheetName) throw new Error("sheet");
     const rows = sheetRows(files[sheetName], strings);
     const headerIndex = rows.findIndex((row) => Object.keys(row).some((key) => normName(row[key]) === "назва"));
     if (headerIndex < 0) throw new Error("header");
-    const header = rows[headerIndex];
-    const column = (label) => Object.keys(header).find((key) => normName(header[key]) === normName(label)) || "";
-    const nameCol = column("Назва");
-    const priceCol = column("Ціна");
-    const categoryCol = column("Категорія");
-    const typeCol = column("Тип");
+    return { header: rows[headerIndex], body: rows.slice(headerIndex + 1) };
+  }
+  function columnNamed(header, label) {
+    const want = normName(label);
+    return Object.keys(header).find((key) => normName(header[key]) === want) || "";
+  }
+  function stockColumn(header) {
+    const exact = ["залишок", "залишки", "остаток", "остатки", "кількість", "количество", "к-сть", "к-ть", "stock", "qty"];
+    const keys = Object.keys(header);
+    const hit = keys.find((key) => exact.indexOf(normName(header[key])) >= 0);
+    if (hit) return hit;
+    return keys.find((key) => {
+      const name = normName(header[key]);
+      return name.indexOf("залишок") >= 0 || name.indexOf("остаток") >= 0;
+    }) || "";
+  }
+  function productsFromFiles(files) {
+    const table = workbookTable(files);
+    const nameCol = columnNamed(table.header, "Назва");
+    const priceCol = columnNamed(table.header, "Ціна");
+    const categoryCol = columnNamed(table.header, "Категорія");
+    const typeCol = columnNamed(table.header, "Тип");
     if (!nameCol || !priceCol) throw new Error("header");
     const products = [];
-    rows.slice(headerIndex + 1).forEach((row) => {
+    table.body.forEach((row) => {
       const name = String(row[nameCol] || "").trim();
       if (!name) return;
       const type = typeCol ? String(row[typeCol] || "").trim() : "";
@@ -575,6 +598,27 @@
       });
     });
     return products;
+  }
+  function stocksFromFiles(files) {
+    const table = workbookTable(files);
+    const nameCol = columnNamed(table.header, "Назва");
+    const stockCol = stockColumn(table.header);
+    const typeCol = columnNamed(table.header, "Тип");
+    if (!nameCol) throw new Error("header");
+    if (!stockCol) return null;
+    const rows = [];
+    table.body.forEach((row) => {
+      const name = String(row[nameCol] || "").trim();
+      if (!name) return;
+      const type = typeCol ? String(row[typeCol] || "").trim() : "";
+      if (type && normName(type) !== "товар") return;
+      const raw = String(row[stockCol] == null ? "" : row[stockCol]).trim();
+      if (!raw) return;
+      const stock = Number(raw.replace(/\s/g, "").replace(",", "."));
+      if (!Number.isFinite(stock)) return;
+      rows.push({ name, stock });
+    });
+    return rows;
   }
   function excludedProduct(name, category) {
     const cat = normName(category);
@@ -639,7 +683,7 @@
     });
     return bestScore >= 0.6 ? best : "";
   }
-  function planImport(products) {
+  function itemsByName() {
     const byName = new Map();
     sections.forEach((section) => {
       (section.items || []).forEach((item) => {
@@ -649,9 +693,72 @@
         byName.set(key, list);
       });
     });
+    return byName;
+  }
+  function isShowcase(section) {
+    return section.id === "vitryna" || normName(section.title) === "вітрина";
+  }
+  function missingShowcase(used) {
+    const missing = [];
+    sections.forEach((section) => {
+      if (!isShowcase(section)) return;
+      (section.items || []).forEach((item) => {
+        if (used.has(item)) return;
+        missing.push({ key: "m" + missing.length, item });
+      });
+    });
+    return missing;
+  }
+  function weighedCategory(category) {
+    return ["риба", "рибка", "морепродукти", "ікра", "м'ясні слайси", "сир", "арахіс"].indexOf(normName(category)) >= 0;
+  }
+  function weighedUnit(unit) {
+    const value = normName(unit);
+    return value === "100 г" || value === "г" || value === "кг" || value === "1 кг" || value === "1000 г";
+  }
+  function showBasis(name, category, item) {
+    if (packMeta(name)) return false;
+    if (item) return weighedUnit(item.unit);
+    return weighedCategory(category);
+  }
+  function basisDefault(item) {
+    const value = normName(item && item.unit);
+    if (value === "кг" || value === "1 кг" || value === "1000 г") return "1000";
+    return "100";
+  }
+  function basisSelect(key, selected) {
+    return '<select class="import-basis" data-basis="' + esc(key) + '" aria-label="За яку вагу ціна">'
+      + '<option value="100"' + (selected === "1000" ? "" : " selected") + ">за 100 г</option>"
+      + '<option value="1000"' + (selected === "1000" ? " selected" : "") + ">за 1000 г</option>"
+      + "</select>";
+  }
+  function basisChoice(key) {
+    const node = document.querySelector("#importBody select[data-basis='" + key + "']");
+    if (!node) return "";
+    return node.value === "1000" ? "1000" : "100";
+  }
+  function applyBasis(item, basis, isNew) {
+    if (basis === "1000") {
+      item.unit = "кг";
+      if (isNew || normName(item.meta) === "100-150 гр") item.meta = "";
+      return;
+    }
+    if (basis === "100") {
+      item.unit = "100 г";
+      if (isNew) item.meta = "100-150 гр";
+    }
+  }
+  function importRow(key, checked, titleHtml, priceHtml, basisHtml) {
+    return '<div class="import-row"><label><input type="checkbox" value="' + esc(key) + '"' + (checked ? " checked" : "") + " /><span>" + titleHtml + "</span></label>"
+      + (basisHtml || "<span></span>")
+      + '<span class="import-price">' + priceHtml + "</span></div>";
+  }
+  function planImport(products) {
+    const byName = itemsByName();
     const used = new Set();
     const changes = [];
     const fresh = [];
+    const steady = [];
     let skipped = 0;
     let same = 0;
     products.forEach((product) => {
@@ -669,7 +776,11 @@
         const old = Number(item.price);
         const blocked = !!(item.sizes && item.sizes.length);
         if (!blocked && Number.isFinite(old) && Math.abs(old - product.price) <= 0.009) {
-          same += 1;
+          if (showBasis(product.name, product.category, item)) {
+            steady.push({ key: "w" + steady.length, item, name: product.name, price: product.price, old });
+          } else {
+            same += 1;
+          }
           return;
         }
         changes.push({
@@ -682,7 +793,30 @@
         });
       });
     });
-    return { changes, fresh, skipped, same };
+    return { mode: "prices", changes, fresh, steady, missing: missingShowcase(used), skipped, same };
+  }
+  function planStock(rows) {
+    const byName = itemsByName();
+    const used = new Set();
+    const matched = [];
+    const unknown = [];
+    let skipped = 0;
+    rows.forEach((row) => {
+      if (excludedProduct(row.name, "")) {
+        skipped += 1;
+        return;
+      }
+      const hits = (byName.get(normName(row.name)) || []).filter((item) => !used.has(item));
+      if (!hits.length) {
+        unknown.push(row);
+        return;
+      }
+      hits.forEach((item) => {
+        used.add(item);
+        matched.push({ key: "s" + matched.length, item, name: row.name, stock: row.stock });
+      });
+    });
+    return { mode: "stock", matched, unknown, missing: missingShowcase(used), skipped };
   }
   function ensureVitryna() {
     let section = sections.find((entry) => entry.id === "vitryna")
@@ -699,23 +833,49 @@
     document.body.style.overflow = "";
   }
   function setChecks(prefix, on) {
-    document.querySelectorAll("#importBody input").forEach((input) => {
+    document.querySelectorAll("#importBody input[type=checkbox]").forEach((input) => {
       if (input.value.indexOf(prefix) === 0) input.checked = on;
     });
   }
+  function setImportChrome(mode) {
+    const stock = mode === "stock";
+    $("#importTitle").textContent = stock ? "Залишки з Poster" : "Позиції і ціни";
+    $("#importPriceLinks").hidden = stock;
+    $("#importStockLinks").hidden = !stock;
+    $("#importPriceActions").hidden = stock;
+    $("#importStockActions").hidden = !stock;
+  }
+  function noteImport(text) {
+    $("#importSummary").textContent = text;
+    say(text);
+  }
+  async function finishSaved() {
+    try {
+      await save();
+      const done = importPlan.done;
+      closeImport();
+      say(done);
+    } catch (err) {
+      console.warn(err);
+      noteImport("Зміни на екрані є, але зберегти не вдалося. Натисніть ще раз.");
+    }
+  }
   function openImport(plan) {
     importPlan = plan;
+    setImportChrome("prices");
     const prices = plan.changes.filter((row) => !row.blocked);
     const blocked = plan.changes.filter((row) => row.blocked);
     const parts = [];
     parts.push('<div class="import-block"><h3>Зміна ціни (' + prices.length + ")</h3>");
     if (!prices.length) parts.push('<p class="meta">Немає.</p>');
     prices.forEach((row) => {
-      parts.push('<label class="import-row"><input type="checkbox" value="' + esc(row.key) + '" checked /><span>' + esc(row.item.name || row.name) + '</span><span class="import-price">' + money(row.old) + " → " + money(row.price) + "</span></label>");
+      const basisOn = showBasis(row.item.name || row.name, "", row.item);
+      const hint = basisOn ? '<span class="import-hint">Сума з файлу. Оберіть, за 100 г чи за 1000 г.</span>' : "";
+      parts.push(importRow(row.key, true, esc(row.item.name || row.name) + hint, money(row.old) + " → " + money(row.price), basisOn ? basisSelect(row.key, basisDefault(row.item)) : ""));
     });
     parts.push("</div>");
     if (blocked.length) {
-      parts.push('<div class="import-block import-wide"><h3>Кілька розмірів (' + blocked.length + ")</h3>");
+      parts.push('<div class="import-block"><h3>Кілька розмірів (' + blocked.length + ")</h3>");
       blocked.forEach((row) => {
         parts.push('<p class="meta">' + esc(row.item.name || "") + ": файл не змінює ціни розмірів.</p>");
       });
@@ -724,51 +884,101 @@
     parts.push('<div class="import-block"><h3>Нові позиції (' + plan.fresh.length + ")</h3>");
     if (!plan.fresh.length) parts.push('<p class="meta">Немає.</p>');
     plan.fresh.forEach((row) => {
+      const basisOn = showBasis(row.name, row.category, null);
       const fields = fieldsForNew(row);
       const like = similarItem(row.name);
       const hint = like ? '<span class="import-hint">Схоже на «' + esc(like) + "». Не ставте галочку, якщо це той самий товар.</span>" : "";
-      const where = esc(shopGroup(row.category)) + " · " + esc(fields.unit) + (fields.meta ? " · " + esc(fields.meta) : "");
-      parts.push('<label class="import-row"><input type="checkbox" value="' + esc(row.key) + '" /><span>' + esc(row.name) + hint + '<span class="import-hint">' + where + '</span></span><span class="import-price">' + money(row.price) + "</span></label>");
+      const where = esc(shopGroup(row.category)) + (basisOn ? "" : " · " + esc(fields.unit) + (fields.meta ? " · " + esc(fields.meta) : ""));
+      parts.push(importRow(row.key, false, esc(row.name) + hint + '<span class="import-hint">' + where + "</span>", money(row.price), basisOn ? basisSelect(row.key, "100") : ""));
     });
     parts.push("</div>");
-    $("#importSummary").textContent = "Тару, наклейки і пакети пропущено: " + plan.skipped + ". Без змін: " + plan.same + ".";
+    if (plan.steady.length) {
+      parts.push('<div class="import-block"><h3>Ціна та сама (' + plan.steady.length + ")</h3>");
+      parts.push('<p class="meta">Сума збігається. Галочка змінює вагу ціни: за 100 г або за 1000 г. «Оновити всі ціни» ці рядки не чіпає.</p>');
+      plan.steady.forEach((row) => {
+        parts.push(importRow(row.key, false, esc(row.item.name || row.name), money(row.price), basisSelect(row.key, basisDefault(row.item))));
+      });
+      parts.push("</div>");
+    }
+    parts.push('<div class="import-block"><h3>Немає у файлі (' + plan.missing.length + ")</h3>");
+    parts.push('<p class="meta">Ці позиції вітрини є в меню і відсутні в новому списку. Галочка сховає їх кнопкою «Оновити обрані».</p>');
+    if (!plan.missing.length) parts.push('<p class="meta">Немає.</p>');
+    plan.missing.forEach((row) => {
+      const hidden = row.item.hidden ? '<span class="import-hint">Уже сховано</span>' : "";
+      const unit = row.item.unit ? " / " + esc(row.item.unit) : "";
+      parts.push(importRow(row.key, false, esc(row.item.name || "") + hidden, money(row.item.price) + unit, ""));
+    });
+    parts.push("</div>");
+    $("#importSummary").textContent = "Тару, наклейки і пакети пропущено: " + plan.skipped + ". Без змін: " + plan.same + ". Ціна та сама, можна змінити вагу: " + plan.steady.length + ". Немає у файлі: " + plan.missing.length + ".";
     $("#importBody").innerHTML = parts.join("");
     $("#importAll").disabled = !prices.length;
     document.body.style.overflow = "hidden";
     $("#importModal").hidden = false;
   }
-  async function applyImport(mode) {
-    if (!importPlan) return;
-    if (importPlan.applied) {
-      try {
-        await save();
-        const done = importPlan.done;
-        closeImport();
-        say(done);
-      } catch (err) {
-        console.warn(err);
-        say("Зміни на екрані є, але зберегти не вдалося.");
+  function openStock(plan) {
+    importPlan = plan;
+    setImportChrome("stock");
+    const parts = [];
+    parts.push('<div class="import-block"><h3>Залишок (' + plan.matched.length + ")</h3>");
+    if (!plan.matched.length) parts.push('<p class="meta">Немає збігів з меню.</p>');
+    plan.matched.forEach((row) => {
+      let label = formatStock(row.stock);
+      if (typeof row.item.stock === "number" && Number.isFinite(row.item.stock) && Math.abs(row.item.stock - row.stock) > 0.0001) {
+        label = formatStock(row.item.stock) + " → " + label;
       }
+      parts.push(importRow(row.key, true, esc(row.item.name || row.name), esc(label), ""));
+    });
+    parts.push("</div>");
+    parts.push('<div class="import-block"><h3>Немає в меню (' + plan.unknown.length + ")</h3>");
+    if (!plan.unknown.length) parts.push('<p class="meta">Немає.</p>');
+    plan.unknown.forEach((row) => {
+      parts.push('<p class="meta">' + esc(row.name) + " · " + esc(formatStock(row.stock)) + "</p>");
+    });
+    parts.push("</div>");
+    parts.push('<div class="import-block"><h3>Немає у файлі (' + plan.missing.length + ")</h3>");
+    parts.push('<p class="meta">Ці позиції вітрини є в меню і відсутні в файлі залишків. Тут вони лише для перегляду.</p>');
+    if (!plan.missing.length) parts.push('<p class="meta">Немає.</p>');
+    plan.missing.forEach((row) => {
+      const unit = row.item.unit ? " / " + esc(row.item.unit) : "";
+      parts.push('<p class="meta">' + esc(row.item.name || "") + " · " + money(row.item.price) + unit + "</p>");
+    });
+    parts.push("</div>");
+    $("#importSummary").textContent = "Збіглося: " + plan.matched.length + ". Немає в меню: " + plan.unknown.length + ". Немає у файлі: " + plan.missing.length + ". Тару, наклейки і пакети пропущено: " + plan.skipped + ".";
+    $("#importBody").innerHTML = parts.join("");
+    $("#stockApply").disabled = !plan.matched.length;
+    document.body.style.overflow = "hidden";
+    $("#importModal").hidden = false;
+  }
+  async function applyImport(mode) {
+    if (!importPlan || importPlan.mode === "stock") return;
+    if (importPlan.applied) {
+      await finishSaved();
       return;
     }
     const chosen = new Set(Array.from(document.querySelectorAll("#importBody input:checked")).map((input) => input.value));
     const priceRows = importPlan.changes.filter((row) => !row.blocked && (mode === "all" || chosen.has(row.key)));
     const newRows = mode === "all" ? [] : importPlan.fresh.filter((row) => chosen.has(row.key));
-    if (!priceRows.length && !newRows.length) {
-      say("Нічого не обрано.");
+    const weightRows = mode === "all" ? [] : (importPlan.steady || []).filter((row) => chosen.has(row.key));
+    const hideRows = mode === "all" ? [] : importPlan.missing.filter((row) => chosen.has(row.key));
+    if (!priceRows.length && !newRows.length && !weightRows.length && !hideRows.length) {
+      noteImport("Нічого не обрано.");
       return;
     }
-    const question = mode === "all"
+    let question = mode === "all"
       ? "Оновити ціни у " + priceRows.length + " позицій?"
-      : "Оновити " + priceRows.length + " цін і додати " + newRows.length + " позицій?";
+      : ["Ціни: " + priceRows.length, "Нові: " + newRows.length, "Вага: " + weightRows.length, "Сховати відсутні: " + hideRows.length].join(". ") + ". Продовжити?";
+    if (priceRows.concat(newRows, weightRows).some((row) => basisChoice(row.key))) question += " Сума з файлу запишеться як є, за 100 г або за 1000 г.";
     if (!confirm(question)) return;
-    priceRows.forEach((row) => { row.item.price = row.price; });
+    priceRows.concat(weightRows).forEach((row) => {
+      row.item.price = row.price;
+      applyBasis(row.item, basisChoice(row.key), false);
+    });
     if (newRows.length) {
       const section = ensureVitryna();
       section.items = section.items || [];
       newRows.forEach((row, index) => {
         const fields = fieldsForNew(row);
-        section.items.push({
+        const item = {
           id: "item-" + Date.now().toString(36) + "-" + index,
           name: row.name,
           price: row.price,
@@ -776,23 +986,43 @@
           meta: fields.meta,
           group: shopGroup(row.category),
           photo: "",
-        });
+        };
+        applyBasis(item, basisChoice(row.key), true);
+        section.items.push(item);
       });
     }
+    hideRows.forEach((row) => { row.item.hidden = true; });
     importPlan.applied = true;
-    importPlan.done = "Оновлено цін: " + priceRows.length + ". Додано: " + newRows.length + ".";
+    importPlan.done = "Оновлено цін: " + priceRows.length + ". Додано: " + newRows.length + ". Вагу змінено: " + weightRows.length + ". Сховано: " + hideRows.length + ".";
     paintRows();
-    try {
-      await save();
-      const done = importPlan.done;
-      closeImport();
-      say(done);
-    } catch (err) {
-      console.warn(err);
-      say("Зміни на екрані є, але зберегти не вдалося.");
-    }
+    await finishSaved();
   }
+  async function applyStock() {
+    if (!importPlan || importPlan.mode !== "stock") return;
+    if (importPlan.applied) {
+      await finishSaved();
+      return;
+    }
+    const chosen = new Set(Array.from(document.querySelectorAll("#importBody input:checked")).map((input) => input.value));
+    const rows = importPlan.matched.filter((row) => chosen.has(row.key));
+    if (!rows.length) {
+      noteImport("Нічого не обрано.");
+      return;
+    }
+    if (!confirm("Записати залишок у " + rows.length + " позицій?")) return;
+    rows.forEach((row) => { row.item.stock = row.stock; });
+    importPlan.applied = true;
+    importPlan.done = "Залишок записано: " + rows.length + ".";
+    paintRows();
+    await finishSaved();
+  }
+  $("#posterBtn").addEventListener("click", () => {
+    const menu = $("#posterMenu");
+    menu.hidden = !menu.hidden;
+    $("#posterBtn").setAttribute("aria-expanded", menu.hidden ? "false" : "true");
+  });
   $("#importBtn").addEventListener("click", () => $("#importFile").click());
+  $("#stockBtn").addEventListener("click", () => $("#stockFile").click());
   $("#importFile").addEventListener("change", async (event) => {
     const file = event.target.files && event.target.files[0];
     event.target.value = "";
@@ -810,13 +1040,42 @@
       say("Не вдалося прочитати файл. Потрібен xlsx з Poster: колонки Назва і Ціна.");
     }
   });
+  $("#stockFile").addEventListener("change", async (event) => {
+    const file = event.target.files && event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const rows = stocksFromFiles(await readZip(bytes));
+      if (!rows) {
+        say("У файлі немає колонки залишку. Потрібні колонки Назва і Залишок.");
+        return;
+      }
+      if (!rows.length) {
+        say("У файлі немає залишків.");
+        return;
+      }
+      openStock(planStock(rows));
+    } catch (err) {
+      console.warn(err);
+      say("Не вдалося прочитати файл. Потрібен xlsx з Poster: колонки Назва і Залишок.");
+    }
+  });
   $("#importAll").addEventListener("click", () => applyImport("all"));
   $("#importChosen").addEventListener("click", () => applyImport("chosen"));
   $("#importCancel").addEventListener("click", closeImport);
+  $("#stockApply").addEventListener("click", () => applyStock());
+  $("#stockCancel").addEventListener("click", closeImport);
   $("#importPriceAll").addEventListener("click", () => setChecks("c", true));
   $("#importPriceNone").addEventListener("click", () => setChecks("c", false));
   $("#importNewAll").addEventListener("click", () => setChecks("n", true));
   $("#importNewNone").addEventListener("click", () => setChecks("n", false));
+  $("#importWeightAll").addEventListener("click", () => setChecks("w", true));
+  $("#importWeightNone").addEventListener("click", () => setChecks("w", false));
+  $("#importMissingAll").addEventListener("click", () => setChecks("m", true));
+  $("#importMissingNone").addEventListener("click", () => setChecks("m", false));
+  $("#stockAll").addEventListener("click", () => setChecks("s", true));
+  $("#stockNone").addEventListener("click", () => setChecks("s", false));
   $("#importModal").addEventListener("click", (event) => {
     if (event.target === $("#importModal")) closeImport();
   });
