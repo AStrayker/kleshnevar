@@ -106,6 +106,42 @@
       maximumFractionDigits: 2,
     }).format(v) + " грн";
   }
+  function crossedPrice(price, oldPrice, tail) {
+    const now = Number(price);
+    const was = Number(oldPrice);
+    const suffix = tail || "";
+    if (Number.isFinite(was) && Number.isFinite(now) && was > now + 0.009) {
+      return '<s class="was">' + money(was) + '</s> <span class="now">' + money(now) + "</span>" + suffix;
+    }
+    return money(price) + suffix;
+  }
+  function bannerHref(raw) {
+    const value = String(raw || "").trim();
+    if (!value) return "";
+    if (/^https?:\/\//i.test(value)) return value;
+    if (value.startsWith("/") && !value.startsWith("//")) return value;
+    if (value.startsWith("#")) return value;
+    return "";
+  }
+  function paintBanner(data) {
+    const box = document.getElementById("homeBanner");
+    if (!box) return;
+    const image = String((data && data.image) || "").trim();
+    const text = String((data && data.text) || "").trim();
+    const href = bannerHref(data && data.link);
+    if (!image && !text) {
+      box.hidden = true;
+      box.innerHTML = "";
+      return;
+    }
+    const img = image ? '<img src="' + esc(image) + '" alt="">' : "";
+    const caption = text ? '<span class="home-banner-text">' + esc(text) + "</span>" : "";
+    const inner = img + caption;
+    box.innerHTML = href
+      ? '<a href="' + esc(href) + '"' + (href.startsWith("http") ? ' target="_blank" rel="noopener"' : "") + ">" + inner + "</a>"
+      : '<div class="home-banner-frame">' + inner + "</div>";
+    box.hidden = false;
+  }
   function lineSum(item) {
     const qty = item.qty != null ? item.qty : item.kg;
     return qty * item.price;
@@ -157,6 +193,9 @@
       auth = firebase.auth();
       storage = firebase.storage();
       auth.onAuthStateChanged(onUser);
+      db.collection("catalog").doc("banner").onSnapshot((snap) => {
+        paintBanner(snap.exists ? snap.data() : null);
+      });
       db.collection("catalog").doc("live").onSnapshot((snap) => {
         if (!snap.exists) return;
         const next = JSON.stringify(snap.data().sections || []);
@@ -817,7 +856,7 @@
           <h3>${esc(item.name)}</h3>
           <p class="meta">${esc(item.meta || "")}</p>
           ${half}
-          <div class="price">${money(item.price)} / ${esc(item.unit || "")}</div>
+          <div class="price">${crossedPrice(item.price, item.oldPrice, " / " + esc(item.unit || ""))}</div>
           ${qty}
           <button class="add-btn add-extra" type="button">Додати в кошик</button>`);
   }
@@ -1182,6 +1221,7 @@
     $("#editTitle").textContent = "Картка товару";
     form.name.value = item.name || "";
     form.price.value = item.price != null ? item.price : "";
+    form.oldPrice.value = item.oldPrice != null ? item.oldPrice : "";
     form.meta.value = item.meta || "";
     form.photo.value = item.photo || "";
     form.file.value = "";
@@ -1437,6 +1477,16 @@
     if (creating) item = { id: "item-" + Date.now() };
     item.name = String(fd.get("name") || "").trim();
     item.price = Number(fd.get("price"));
+    const oldRaw = String(fd.get("oldPrice") || "").trim().replace(",", ".");
+    if (!oldRaw) delete item.oldPrice;
+    else {
+      const oldPrice = Number(oldRaw);
+      if (!Number.isFinite(oldPrice) || oldPrice <= item.price) {
+        toast("Стара ціна має бути вищою за нову.");
+        return;
+      }
+      item.oldPrice = oldPrice;
+    }
     item.unit = String(fd.get("unit") || "");
     item.meta = String(fd.get("meta") || "").trim();
     const photo = String(fd.get("photo") || "").trim();

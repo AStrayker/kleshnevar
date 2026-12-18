@@ -155,6 +155,13 @@ html, body { touch-action: manipulation; }
   padding: 0 12px;
 }
 .cell-edit { cursor: pointer; border-bottom: 1px dashed rgba(255, 179, 71, 0.75); }
+.old-price-edit { margin-top: 6px; color: rgba(255, 255, 255, .72); font-size: 12px; }
+.banner-form { display: grid; gap: 8px; margin: 12px 0 8px; }
+.banner-form input[type="file"] { padding: 10px 12px; height: auto; }
+.banner-preview { width: min(100%, 720px); height: auto; display: block; border-radius: 14px; margin: 0 0 22px; }
+@media (min-width: 900px) {
+  .banner-form { grid-template-columns: minmax(180px, 1.1fr) minmax(160px, 1fr) minmax(160px, 1fr) auto auto; align-items: center; }
+}
 .variant-prices { display: grid; gap: 6px; min-width: 180px; }
 .variant-price { display: grid; grid-template-columns: 52px minmax(88px, 1fr) 28px; gap: 6px; align-items: center; }
 .variant-label { font-weight: 800; }

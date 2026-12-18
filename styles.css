@@ -384,6 +384,41 @@ section { padding: 88px 20px; position: relative; z-index: 2; }
   margin-right: 6px;
 }
 .price .now, .sec-head .now { color: #ffe14a; }
+.home-banner {
+  width: min(1120px, calc(100% - 32px));
+  margin: 18px auto 8px;
+}
+.home-banner[hidden] { display: none; }
+.home-banner a,
+.home-banner-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #141416;
+  color: inherit;
+  text-decoration: none;
+}
+.home-banner img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.home-banner-text {
+  display: block;
+  padding: 14px 18px 16px;
+  font-family: "Unbounded", sans-serif;
+  font-size: clamp(16px, 2.6vw, 28px);
+  line-height: 1.25;
+}
+.home-banner img + .home-banner-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .75));
+}
 .card-body .qty { margin-top: auto; }
 .qty .meta { margin: 0 0 0 auto; white-space: nowrap; }
 .qty-drink > .tara-note {

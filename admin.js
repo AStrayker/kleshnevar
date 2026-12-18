@@ -123,7 +123,8 @@
         </div>`).join("");
       return `<div class="variant-prices">${lines}<button type="button" class="linkish" data-add-size="${esc(item.id)}">Додати розмір</button></div>${stockNote(item)}`;
     }
-    return `<span class="cell-edit" data-field="price">${money(item.price)}</span>${stockNote(item)}`;
+    const oldText = item.oldPrice ? "стара " + money(item.oldPrice) : "Стара ціна";
+    return `<span class="cell-edit" data-field="price">${money(item.price)}</span><div class="old-price-edit cell-edit" data-field="oldPrice">${esc(oldText)}</div>${stockNote(item)}`;
   }
   function paintRows() {
     const pick = $("#sectionPick");
@@ -163,6 +164,7 @@
       const size = item.sizes && item.sizes[index];
       return size ? size.price : "";
     }
+    if (field === "oldPrice") return item.oldPrice != null && item.oldPrice !== "" ? item.oldPrice : "";
     return item[field] == null ? "" : item[field];
   }
   function applyPrice(item, field, index, next) {
@@ -183,6 +185,7 @@
     const index = Number(cell.dataset.index);
     const previous = String(currentValue(item, field, index));
     const priceField = field === "price" || field === "size-price";
+    const oldField = field === "oldPrice";
     const editor = field === "unit" ? document.createElement("select") : document.createElement("input");
     editor.autocomplete = "off";
     if (field === "unit") {
@@ -195,12 +198,12 @@
         option.selected = unit === previous;
         editor.appendChild(option);
       });
-    } else if (priceField) {
+    } else if (priceField || oldField) {
       editor.type = "number";
       editor.min = "0";
       editor.step = "0.01";
-      editor.placeholder = previous;
-      editor.value = "";
+      editor.placeholder = oldField ? "Порожнє прибирає знижку" : previous;
+      editor.value = oldField ? previous : "";
     } else {
       editor.value = previous;
     }
@@ -211,12 +214,24 @@
     const finish = async () => {
       if (done) return;
       done = true;
-      if (priceField) {
+      if (oldField) {
+        const raw = String(editor.value).trim().replace(",", ".");
+        if (!raw) delete item.oldPrice;
+        else {
+          const next = Number(raw);
+          if (!Number.isFinite(next) || next < 0) { paintRows(); return; }
+          if (next <= Number(item.price)) {
+            delete item.oldPrice;
+            say("Стара ціна має бути вищою за нову.");
+          } else item.oldPrice = next;
+        }
+      } else if (priceField) {
         const raw = String(editor.value).trim().replace(",", ".");
         if (!raw) { paintRows(); return; }
         const next = Number(raw);
         if (!Number.isFinite(next) || next < 0) { paintRows(); return; }
         applyPrice(item, field, index, next);
+        if (item.oldPrice != null && Number(item.oldPrice) <= next) delete item.oldPrice;
       } else {
         item[field] = String(editor.value || "").trim();
       }
@@ -245,6 +260,60 @@
       updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
     });
     say("Збережено");
+  }
+  let banner = { image: "", link: "", text: "" };
+  function bannerHref(raw) {
+    const value = String(raw || "").trim();
+    if (!value) return "";
+    if (/^https?:\/\//i.test(value)) return value;
+    if (value.startsWith("/") && !value.startsWith("//")) return value;
+    if (value.startsWith("#")) return value;
+    return "";
+  }
+  function paintBannerForm() {
+    const form = $("#bannerForm");
+    if (!form) return;
+    form.link.value = banner.link || "";
+    form.text.value = banner.text || "";
+    const preview = $("#bannerPreview");
+    if (banner.image) {
+      preview.src = banner.image;
+      preview.hidden = false;
+    } else {
+      preview.removeAttribute("src");
+      preview.hidden = true;
+    }
+  }
+  async function loadBanner() {
+    const snap = await db.collection("catalog").doc("banner").get();
+    const data = snap.exists ? snap.data() : {};
+    banner = {
+      image: String(data.image || ""),
+      link: String(data.link || ""),
+      text: String(data.text || ""),
+    };
+    paintBannerForm();
+  }
+  async function uploadBannerFile(file) {
+    const ext = ((file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "")) || "jpg";
+    const ref = storage.ref().child("product-photos/home-banner-" + Date.now() + "." + ext);
+    await ref.put(file, { contentType: file.type || "image/jpeg" });
+    return ref.getDownloadURL();
+  }
+  async function writeBanner(next) {
+    banner = {
+      image: String(next.image || ""),
+      link: bannerHref(next.link),
+      text: String(next.text || "").trim(),
+    };
+    await db.collection("catalog").doc("banner").set({
+      image: banner.image,
+      link: banner.link,
+      text: banner.text,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+    });
+    paintBannerForm();
+    say(banner.image || banner.text ? "Банер збережено" : "Банер прибрано");
   }
   function pageFile(raw) {
     let path = String(raw || "").trim();
@@ -316,6 +385,7 @@
     showPanel("admin");
     try {
       await loadCatalog();
+      await loadBanner();
       await loadStats();
       await loadAdmins();
     } catch (err) {
@@ -432,14 +502,24 @@
     const fd = new FormData(e.target);
     const section = sections.find((entry) => entry.id === fd.get("section")) || sections[0];
     if (!section) { say("Немає розділу для товару"); return; }
+    const price = Number(fd.get("price"));
+    const oldRaw = String(fd.get("oldPrice") || "").trim().replace(",", ".");
     const item = {
       id: "item-" + Date.now(),
       name: String(fd.get("name") || "").trim(),
-      price: Number(fd.get("price")),
+      price,
       unit: String(fd.get("unit") || "шт"),
       meta: String(fd.get("meta") || "").trim(),
       photo: "",
     };
+    if (oldRaw) {
+      const oldPrice = Number(oldRaw);
+      if (!Number.isFinite(oldPrice) || oldPrice <= price) {
+        say("Стара ціна має бути вищою за нову.");
+        return;
+      }
+      item.oldPrice = oldPrice;
+    }
     section.items = section.items || [];
     section.items.push(item);
     const file = e.target.file.files && e.target.file.files[0];
@@ -452,6 +532,38 @@
       console.warn(err);
       say("Товар додано локально, але зберегти не вдалося.");
       paintRows();
+    }
+  });
+  $("#bannerForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const link = String(fd.get("link") || "").trim();
+    if (link && !bannerHref(link)) {
+      say("Посилання має починатися з https:// або з /");
+      return;
+    }
+    const next = { image: banner.image, link, text: String(fd.get("text") || "") };
+    const file = e.target.file.files && e.target.file.files[0];
+    try {
+      if (file) next.image = await uploadBannerFile(file);
+      if (!next.image && !String(next.text || "").trim()) {
+        say("Додайте картинку або текст.");
+        return;
+      }
+      await writeBanner(next);
+      e.target.file.value = "";
+    } catch (err) {
+      console.warn(err);
+      say("Не вдалося зберегти банер. Картинка має бути до 5 МБ.");
+    }
+  });
+  $("#bannerClear").addEventListener("click", async () => {
+    try {
+      await writeBanner({ image: "", link: "", text: "" });
+      $("#bannerForm").reset();
+    } catch (err) {
+      console.warn(err);
+      say("Не вдалося прибрати банер.");
     }
   });
   $("#pageForm").addEventListener("submit", async (e) => {

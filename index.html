@@ -11,7 +11,7 @@
   </script>
   <script>
   (function () {
-    var BUILD = "261217b";
+    var BUILD = "261218a";
     function inTelegram() {
       var tg = window.Telegram && window.Telegram.WebApp;
       return /tgWebApp/i.test(location.hash) || !!(tg && tg.initData);
@@ -111,7 +111,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Permanent+Marker&family=Unbounded:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=261217b" />
+  <link rel="stylesheet" href="styles.css?v=261218a" />
   <link rel="stylesheet" href="admin.css?v=261130a" />
   <style>
     html { scroll-padding-top: 224px; }
@@ -225,6 +225,7 @@
         </div>
       </div>
     </section>
+    <div id="homeBanner" class="home-banner" hidden></div>
 
     <section id="krevetky">
       <div class="wrap">
@@ -371,7 +372,8 @@
         <option value="cray">Раки: різні розміри</option>
       </select>
       <input name="name" required placeholder="Назва" />
-      <input name="price" required type="number" min="0" step="0.01" placeholder="Ціна" />
+      <input name="price" required type="number" min="0" step="0.01" placeholder="Нова ціна" />
+      <input name="oldPrice" type="number" min="0" step="0.01" placeholder="Стара ціна, якщо є знижка" />
       <select name="unit"></select>
       <input name="meta" placeholder="Вага або опис" />
       <input name="photo" placeholder="Посилання на фото" />
@@ -416,7 +418,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-storage-compat.js"></script>
-  <script src="app2.js?v=261217b"></script>
+  <script src="app2.js?v=261218a"></script>
   <script src="track.js?v=261215b"></script>
 </body>
 </html>
