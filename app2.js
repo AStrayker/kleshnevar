@@ -123,13 +123,17 @@
     if (value.startsWith("#")) return value;
     return "";
   }
+  let bannerData = null;
   function paintBanner(data) {
+    if (arguments.length) bannerData = data || null;
     const box = document.getElementById("homeBanner");
     if (!box) return;
-    const image = String((data && data.image) || "").trim();
-    const text = String((data && data.text) || "").trim();
-    const href = bannerHref(data && data.link);
-    if (!image && !text) {
+    const current = bannerData;
+    const image = String((current && current.image) || "").trim();
+    const text = String((current && current.text) || "").trim();
+    const href = bannerHref(current && current.link);
+    const adminOnly = !current || current.adminOnly !== false;
+    if ((!image && !text) || (adminOnly && !isAdmin)) {
       box.hidden = true;
       box.innerHTML = "";
       return;
@@ -137,9 +141,11 @@
     const img = image ? '<img src="' + esc(image) + '" alt="">' : "";
     const caption = text ? '<span class="home-banner-text">' + esc(text) + "</span>" : "";
     const inner = img + caption;
-    box.innerHTML = href
+    const frame = href
       ? '<a href="' + esc(href) + '"' + (href.startsWith("http") ? ' target="_blank" rel="noopener"' : "") + ">" + inner + "</a>"
       : '<div class="home-banner-frame">' + inner + "</div>";
+    const note = adminOnly ? '<p class="home-banner-note">Банер бачать лише адміни</p>' : "";
+    box.innerHTML = note + frame;
     box.hidden = false;
   }
   function lineSum(item) {
@@ -1077,6 +1083,7 @@
     }
     paintAccount();
     fillCheckout();
+    paintBanner();
     renderMenu();
   }
   async function loadOrders() {

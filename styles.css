@@ -389,6 +389,12 @@ section { padding: 88px 20px; position: relative; z-index: 2; }
   margin: 18px auto 8px;
 }
 .home-banner[hidden] { display: none; }
+.home-banner-note {
+  margin: 0 0 8px;
+  color: #ffe14a;
+  font-size: 13px;
+  font-weight: 800;
+}
 .home-banner a,
 .home-banner-frame {
   position: relative;

@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Клешневар — товари і статистика</title>
-  <link rel="stylesheet" href="styles.css?v=261218a" />
-  <link rel="stylesheet" href="admin.css?v=261218a" />
+  <link rel="stylesheet" href="styles.css?v=261218b" />
+  <link rel="stylesheet" href="admin.css?v=261218b" />
   <link rel="icon" href="ico.svg" />
 </head>
 <body>
@@ -40,13 +40,14 @@
         <button class="btn btn-ghost" type="button" id="logoutBtn">Вийти</button>
       </div>
       <h2>Банер на головній</h2>
-      <p class="meta">Показується під великим фото. Картинка сама підлаштовується під ширину екрана. Можна додати посилання, текст або і те, і те.</p>
+      <p class="meta">Показується під великим фото. Картинка сама підлаштовується під ширину екрана. Можна додати посилання, текст або і те, і те. Галочка «Видно лише адмінам» ховає банер від гостей.</p>
       <form id="bannerForm" class="banner-form">
         <input name="file" type="file" accept="image/*" />
         <input name="link" placeholder="Посилання" />
         <input name="text" placeholder="Текст на банері" />
         <button class="btn btn-primary" type="submit">Зберегти банер</button>
         <button class="btn btn-ghost" type="button" id="bannerClear">Прибрати</button>
+        <label class="banner-admin"><input name="adminOnly" type="checkbox" checked /> Видно лише адмінам</label>
       </form>
       <img id="bannerPreview" class="banner-preview" alt="" hidden />
       <h2>Усі товари</h2>
@@ -123,6 +124,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-storage-compat.js"></script>
-  <script src="admin.js?v=261218a"></script>
+  <script src="admin.js?v=261218b"></script>
 </body>
 </html>

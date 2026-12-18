@@ -261,7 +261,7 @@
     });
     say("Збережено");
   }
-  let banner = { image: "", link: "", text: "" };
+  let banner = { image: "", link: "", text: "", adminOnly: true };
   function bannerHref(raw) {
     const value = String(raw || "").trim();
     if (!value) return "";
@@ -275,6 +275,7 @@
     if (!form) return;
     form.link.value = banner.link || "";
     form.text.value = banner.text || "";
+    form.adminOnly.checked = banner.adminOnly !== false;
     const preview = $("#bannerPreview");
     if (banner.image) {
       preview.src = banner.image;
@@ -291,6 +292,7 @@
       image: String(data.image || ""),
       link: String(data.link || ""),
       text: String(data.text || ""),
+      adminOnly: data.adminOnly !== false,
     };
     paintBannerForm();
   }
@@ -305,11 +307,13 @@
       image: String(next.image || ""),
       link: bannerHref(next.link),
       text: String(next.text || "").trim(),
+      adminOnly: next.adminOnly !== false,
     };
     await db.collection("catalog").doc("banner").set({
       image: banner.image,
       link: banner.link,
       text: banner.text,
+      adminOnly: banner.adminOnly,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
     });
     paintBannerForm();
@@ -542,7 +546,7 @@
       say("Посилання має починатися з https:// або з /");
       return;
     }
-    const next = { image: banner.image, link, text: String(fd.get("text") || "") };
+    const next = { image: banner.image, link, text: String(fd.get("text") || ""), adminOnly: e.target.adminOnly.checked };
     const file = e.target.file.files && e.target.file.files[0];
     try {
       if (file) next.image = await uploadBannerFile(file);
@@ -559,7 +563,7 @@
   });
   $("#bannerClear").addEventListener("click", async () => {
     try {
-      await writeBanner({ image: "", link: "", text: "" });
+      await writeBanner({ image: "", link: "", text: "", adminOnly: true });
       $("#bannerForm").reset();
     } catch (err) {
       console.warn(err);

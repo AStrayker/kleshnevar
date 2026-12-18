@@ -158,6 +158,15 @@ html, body { touch-action: manipulation; }
 .old-price-edit { margin-top: 6px; color: rgba(255, 255, 255, .72); font-size: 12px; }
 .banner-form { display: grid; gap: 8px; margin: 12px 0 8px; }
 .banner-form input[type="file"] { padding: 10px 12px; height: auto; }
+.banner-admin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  grid-column: 1 / -1;
+  font-size: 14px;
+  font-weight: 700;
+}
+.banner-admin input { width: 18px; height: 18px; }
 .banner-preview { width: min(100%, 720px); height: auto; display: block; border-radius: 14px; margin: 0 0 22px; }
 @media (min-width: 900px) {
   .banner-form { grid-template-columns: minmax(180px, 1.1fr) minmax(160px, 1fr) minmax(160px, 1fr) auto auto; align-items: center; }
