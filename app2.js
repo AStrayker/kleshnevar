@@ -79,6 +79,17 @@
     const sale = shrimpSale(item);
     return sale ? sale.now : item.price;
   }
+  function shrimpInSauce(item) {
+    const id = String((item && item.id) || "");
+    const name = String((item && item.name) || "");
+    return id.indexOf("sauce") >= 0 || /соус/i.test(name);
+  }
+  function shrimpMeta(item) {
+    const meta = String((item && item.meta) || "").trim();
+    const size = !item || item.kind !== "shrimp" ? "" : (shrimpInSauce(item) ? "90/120" : "20/30");
+    if (!size || meta.indexOf(size) >= 0) return meta;
+    return meta ? meta + " · " + size : size;
+  }
   function shrimpPriceHtml(item) {
     const unit = esc(item.unit || "кг");
     const sale = shrimpSale(item);
@@ -812,7 +823,7 @@
         <h3>${esc(item.name || "Креветки")}</h3>
         <div class="price">${shrimpPriceHtml(item)}</div>
       </div>
-      <p class="meta">${esc(item.meta || "")}</p>
+      <p class="meta">${esc(shrimpMeta(item))}</p>
       <div class="qty">
         <button type="button" data-step="-1">−</button>
         <span class="qty-val">1</span>
@@ -1272,7 +1283,7 @@
       const item = findItem(card.dataset.id);
       if (!item) return;
       const kg = Math.max(1, Math.round(parseQty(card.querySelector(".qty-val").textContent)));
-      addItem({ id: item.id, title: item.name || "Креветки", extra: item.meta || "", kg, price: chargePrice(item), unit: item.unit || "кг" });
+      addItem({ id: item.id, title: item.name || "Креветки", extra: shrimpMeta(item), kg, price: chargePrice(item), unit: item.unit || "кг" });
       return;
     }
     const cray = e.target.closest(".add-cray");
