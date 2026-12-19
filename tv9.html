@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Клешневар — TV12</title>
+  <title>Клешневар — TV13</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Marck+Script&family=Oswald:wght@500;600;700&family=Rubik+Wet+Paint&display=swap" rel="stylesheet" />
@@ -23,11 +23,11 @@
         radial-gradient(520px 120px at 50% 100%, rgba(120, 32, 6, .45), transparent 72%),
         var(--ink);
       display: grid;
-      grid-template-rows: 78px auto auto auto auto auto auto auto auto minmax(150px, 1fr);
+      grid-template-rows: 78px auto auto auto auto auto auto auto auto auto minmax(120px, 1fr);
       padding: 6px 22px 0;
       user-select: none;
     }
-    .head, .pick, .flavors, .band, .sizes, .half, .any { position: relative; z-index: 4; }
+    .head, .pick, .flavors, .band, .sizes, .half, .claw, .any { position: relative; z-index: 4; }
     .head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
     .badge { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .badge.right { justify-content: flex-end; }
@@ -81,6 +81,21 @@
     .order { color: #fff; font-family: Oswald, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: .14em; }
     .order::after { content: ""; display: inline-block; width: 2px; height: 22px; margin-left: 12px; background: rgba(255,255,255,.75); vertical-align: -4px; }
     .phone { color: var(--gold); text-decoration: none; font-family: Oswald, sans-serif; font-weight: 700; font-size: 32px; letter-spacing: .03em; }
+    .claw {
+      justify-self: center;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 16px;
+      margin: 8px 0 0;
+      padding: 6px 28px 8px;
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      white-space: nowrap;
+    }
+    .claw b { color: #fff; font-family: Oswald, sans-serif; font-weight: 700; font-size: 36px; line-height: 1; }
+    .claw span { color: #fff; font-family: Oswald, sans-serif; font-weight: 600; font-size: 26px; line-height: 1; }
+    .claw strong { color: var(--gold); font-family: Oswald, sans-serif; font-weight: 700; font-size: 36px; line-height: 1; }
   </style>
 </head>
 <body>
@@ -116,6 +131,11 @@
     <div class="sizes" id="sizes"></div>
     <p class="band">ПОРЦІЇ 500 Г</p>
     <div class="half" id="half"></div>
+    <div class="claw">
+      <b>Клешні краба</b>
+      <span>1 кг</span>
+      <strong>2800 грн</strong>
+    </div>
     <p class="any">ДЛЯ БУДЬ-ЯКОГО СМАКУ</p>
     <img class="dish" src="6.png" alt="" />
     <div class="qrbox" id="qr"></div>
@@ -277,22 +297,17 @@
     document.body.appendChild(qrLib);
     const hallBase = (new URLSearchParams(location.search).get("bot") || "https://kleshnevartelegrambot-production.up.railway.app").replace(/\/$/, "");
     let hallAfter = 0;
-    try { hallAfter = Number(sessionStorage.getItem("tv9-fx") || 0) || 0; } catch (err) {}
+    try { hallAfter = Number(sessionStorage.getItem("tv13-fx") || 0) || 0; } catch (err) {}
     function pollHall() {
       fetch(hallBase + "/fx?after=" + hallAfter, { cache: "no-store" })
         .then((res) => res.ok ? res.json() : null)
         .then((data) => {
           if (!data) return;
-          let reload = false;
-          (data.events || []).forEach((ev) => {
-            if (ev.kind === "reload-tv9") reload = true;
-          });
           const cursor = Number(data.cursor || 0);
           if (cursor > hallAfter) {
             hallAfter = cursor;
-            try { sessionStorage.setItem("tv9-fx", String(hallAfter)); } catch (err) {}
+            try { sessionStorage.setItem("tv13-fx", String(hallAfter)); } catch (err) {}
           }
-          if (reload) location.reload();
         })
         .catch(() => {});
     }
