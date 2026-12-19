@@ -23,11 +23,11 @@
         radial-gradient(520px 120px at 50% 100%, rgba(120, 32, 6, .45), transparent 72%),
         var(--ink);
       display: grid;
-      grid-template-rows: 78px auto auto auto auto auto auto auto auto minmax(150px, 1fr);
+      grid-template-rows: 78px auto auto auto auto auto auto auto auto auto minmax(120px, 1fr);
       padding: 6px 22px 0;
       user-select: none;
     }
-    .head, .pick, .flavors, .band, .sizes, .half, .any { position: relative; z-index: 4; }
+    .head, .pick, .flavors, .band, .sizes, .half, .claw, .any { position: relative; z-index: 4; }
     .head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
     .badge { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .badge.right { justify-content: flex-end; }
@@ -82,20 +82,15 @@
     .order::after { content: ""; display: inline-block; width: 2px; height: 22px; margin-left: 12px; background: rgba(255,255,255,.75); vertical-align: -4px; }
     .phone { color: var(--gold); text-decoration: none; font-family: Oswald, sans-serif; font-weight: 700; font-size: 32px; letter-spacing: .03em; }
     .claw {
-      position: absolute;
-      left: 50%;
-      bottom: 54px;
-      z-index: 5;
-      transform: translateX(-50%);
+      justify-self: center;
       display: flex;
       align-items: baseline;
       justify-content: center;
       gap: 16px;
-      margin: 0;
-      padding: 8px 28px 10px;
+      margin: 8px 0 0;
+      padding: 6px 28px 8px;
       border: 2px solid var(--line);
       border-radius: 16px;
-      background: rgba(9, 8, 7, .82);
       white-space: nowrap;
     }
     .claw b { color: #fff; font-family: Oswald, sans-serif; font-weight: 700; font-size: 36px; line-height: 1; }
@@ -136,13 +131,13 @@
     <div class="sizes" id="sizes"></div>
     <p class="band">ПОРЦІЇ 500 Г</p>
     <div class="half" id="half"></div>
-    <p class="any">ДЛЯ БУДЬ-ЯКОГО СМАКУ</p>
-    <img class="dish" src="6.png" alt="" />
     <div class="claw">
       <b>Клешні краба</b>
       <span>1 кг</span>
       <strong>2800 грн</strong>
     </div>
+    <p class="any">ДЛЯ БУДЬ-ЯКОГО СМАКУ</p>
+    <img class="dish" src="6.png" alt="" />
     <div class="qrbox" id="qr"></div>
     <footer class="foot">
       <svg class="call" viewBox="0 0 34 34" aria-hidden="true">
