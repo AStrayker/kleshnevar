@@ -23,6 +23,7 @@
   const CART_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M3 4h2l2.2 11h11.3l1.8-7H7"/></svg>`;
 
   let cart = loadCart();
+  let hiddenIds = new Set();
 
   function loadCart() {
     try {
@@ -217,14 +218,19 @@
     return block(id, title, head(false, label), rows);
   }
 
-  const mixes = itemsOf("kuhnia").filter((item) => item.id !== "shrimp-cream-sauce" && item.id !== "shrimp-sauce-tomyum");
-  document.getElementById("menu").innerHTML = [
-    crayfish(),
-    shrimp(),
-    catalogBlock("miksy", "Мікси та панко", "Страва.", mixes),
-    catalogBlock("sousy", "Соуси", "Страва.", SAUCES),
-    catalogBlock("napoi", "Напої", "Напій.", itemsOf("napoi")),
-  ].join("");
+  function paintMenu() {
+    const parts = [];
+    if (!hiddenIds.has("raky")) parts.push(crayfish());
+    if (!hiddenIds.has("krevetky")) parts.push(shrimp());
+    if (!hiddenIds.has("kuhnia")) {
+      const mixes = itemsOf("kuhnia").filter((item) => item.id !== "shrimp-cream-sauce" && item.id !== "shrimp-sauce-tomyum");
+      parts.push(catalogBlock("miksy", "Мікси та панко", "Страва.", mixes));
+    }
+    if (!hiddenIds.has("sousy")) parts.push(catalogBlock("sousy", "Соуси", "Страва.", SAUCES));
+    if (!hiddenIds.has("napoi")) parts.push(catalogBlock("napoi", "Напої", "Напій.", itemsOf("napoi")));
+    document.getElementById("menu").innerHTML = parts.join("");
+  }
+  paintMenu();
   paintBasket();
 
   const mapQuery = encodeURIComponent(C.mapsQuery || "просп. Шевченка, 31/32, Каменское");
@@ -384,4 +390,26 @@
     document.body.classList.add("leaving");
     setTimeout(() => { location.href = "index.html"; }, 1150);
   });
+
+  function listenHidden() {
+    const f = (window.KLESHNEVAR_SECRETS && window.KLESHNEVAR_SECRETS.firebase) || {};
+    if (!f.apiKey || !f.projectId || !window.firebase || !firebase.firestore) return;
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(f);
+      firebase.firestore().collection("catalog").doc("live").onSnapshot((snap) => {
+        if (!snap.exists) return;
+        const next = new Set();
+        (snap.data().sections || []).forEach((section) => {
+          if (section && section.hidden && section.id) next.add(section.id);
+        });
+        let same = next.size === hiddenIds.size;
+        next.forEach((id) => { if (!hiddenIds.has(id)) same = false; });
+        hiddenIds = next;
+        if (!same) paintMenu();
+      }, () => {});
+    } catch (e) {
+      console.warn(e);
+    }
+  }
+  listenHidden();
 })();

@@ -127,6 +127,12 @@
     return `<span class="cell-edit" data-field="price">${money(item.price)}</span><div class="old-price-edit cell-edit" data-field="oldPrice">${esc(oldText)}</div>${stockNote(item)}`;
   }
   function paintRows() {
+    const sectionBox = $("#sections");
+    if (sectionBox) {
+      sectionBox.innerHTML = sections.map((section) =>
+        `<div class="section-row${section.hidden ? " is-hidden" : ""}"><b>${esc(section.title || section.id)}</b><button type="button" data-hide-section="${esc(section.id)}">${section.hidden ? "Показати на сайті" : "Сховати з сайту"}</button></div>`
+      ).join("");
+    }
     const pick = $("#sectionPick");
     const chosen = pick.value;
     pick.innerHTML = sections.map((section) => `<option value="${esc(section.id)}">${esc(section.title || section.id)}</option>`).join("");
@@ -434,6 +440,16 @@
       console.warn(err);
       say("Не вдалося опублікувати. Задеплойте правила Firestore.");
     }
+  });
+  const sectionBox = $("#sections");
+  if (sectionBox) sectionBox.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-hide-section]");
+    if (!btn) return;
+    const section = sections.find((entry) => entry.id === btn.dataset.hideSection);
+    if (!section) return;
+    section.hidden = !section.hidden;
+    paintRows();
+    try { await save(); } catch (err) { console.warn(err); say("Не вдалося зберегти."); }
   });
   $("#rows").addEventListener("click", async (e) => {
     const photoBtn = e.target.closest("[data-photo]");

@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Клешневар — товари і статистика</title>
-  <link rel="stylesheet" href="styles.css?v=261218b" />
-  <link rel="stylesheet" href="admin.css?v=261218b" />
+  <link rel="stylesheet" href="styles.css?v=261220a" />
+  <link rel="stylesheet" href="admin.css?v=261220a" />
   <link rel="icon" href="ico.svg" />
 </head>
 <body>
@@ -50,6 +50,8 @@
         <label class="banner-admin"><input name="adminOnly" type="checkbox" checked /> Видно лише адмінам</label>
       </form>
       <img id="bannerPreview" class="banner-preview" alt="" hidden />
+      <h2>Розділи</h2>
+      <div class="section-tools" id="sections"></div>
       <h2>Усі товари</h2>
       <p class="meta">Натисніть ціну, назву, тару або вагу, щоб замінити. У раків кожен розмір має свою ціну. Порожнє поле лишає стару ціну. Для знижки на новій позиції вкажіть стару ціну — вона буде перекреслена. Фото змінюється кліком по знімку. «Синхронізація з Poster» відкриває залишки або позиції і ціни. Тара, наклейки і пакети у список не потрапляють. Для вагової позиції оберіть ціну за 100 г або за 1000 г.</p>
       <form id="addForm" class="admin-tools">
@@ -124,6 +126,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-storage-compat.js"></script>
-  <script src="admin.js?v=261218b"></script>
+  <script src="admin.js?v=261220a"></script>
 </body>
 </html>

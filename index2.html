@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache" />
   <script>
   (function () {
-    var BUILD = "261219a";
+    var BUILD = "261220a";
     function formBusy() {
       var form = document.getElementById("orderForm");
       if (!form) return false;
@@ -73,7 +73,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Permanent+Marker&family=Unbounded:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=261219a" />
+  <link rel="stylesheet" href="styles.css?v=261220a" />
   <link rel="stylesheet" href="admin.css?v=261130a" />
   <style>
     html { scroll-padding-top: 224px; }
@@ -162,10 +162,20 @@
       </select>
       <select name="pay" id="payMethod" required>
         <option value="" selected disabled>Оплата</option>
-        <option value="online">Оплата онлайн</option>
+        <option value="online" disabled>🔒 Оплата онлайн</option>
         <option value="card">Переказ на картку</option>
-        <option value="place">Оплата на місці</option>
+        <option value="place">Оплата на місці при отриманні</option>
       </select>
+      <div class="pay-box" id="cardPay" hidden>
+        <button class="pay-line" type="button" data-copy="4035200044462049">
+          <span>4035 2000 4446 2049 — Молчанов Максим</span>
+          <small>Скопіювати номер</small>
+        </button>
+        <button class="pay-line" type="button" data-copy="Оплата за морепродукти">
+          <span>Оплата за морепродукти</span>
+          <small>Скопіювати коментар</small>
+        </button>
+      </div>
       <input name="address" placeholder="Адреса доставки" />
       <select name="readyTime" id="readyTime" required></select>
       <p class="hint" id="readyHint"></p>
@@ -380,7 +390,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-storage-compat.js"></script>
-  <script src="app2.js?v=261219a"></script>
+  <script src="app2.js?v=261220a"></script>
   <script src="track.js?v=261215b"></script>
 </body>
 </html>

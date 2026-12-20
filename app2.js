@@ -438,7 +438,20 @@
       await navigator.clipboard.writeText(text);
       toast(ok);
     } catch (err) {
-      toast("Не вдалося скопіювати");
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.left = "-9999px";
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand("copy");
+        toast(ok);
+      } catch (e2) {
+        toast("Не вдалося скопіювати");
+      }
+      area.remove();
     }
   }
 
@@ -483,6 +496,7 @@
     const fd = new FormData(e.target);
     const type = fd.get("type");
     const pay = String(fd.get("pay") || "");
+    if (pay !== "card" && pay !== "place") return toast("Оберіть спосіб оплати");
     const sum = Math.round(cart.reduce((s, i) => s + payable(i), 0) * 100) / 100;
     if (type === "delivery" && sum < C.minOrder) {
       return toast("Мінімальне замовлення на доставку — " + C.minOrder + " грн");
@@ -503,6 +517,7 @@
       phone,
       type,
       pay,
+      payLabel: pay === "card" ? "Переказ на картку" : "Оплата на місці при отриманні",
       address: fd.get("address").trim(),
       comment: note,
       readyTime: ready,
@@ -516,7 +531,7 @@
       status: "new",
     };
     const bankComment = transferComment(name, phone, note);
-    const openPay = type === "pickup" && (pay === "online" || pay === "card");
+    const openPay = type === "pickup" && pay === "online";
     let payWindow = null;
     if (type === "pickup" && pay === "online") payWindow = window.open("about:blank", "_blank");
 
@@ -559,6 +574,7 @@
       saveCart();
       e.target.reset();
       fillReadyTimes();
+      syncPay();
       closeAll();
       toast((C.orderBotUrl || db ? "Замовлення прийнято" : "Замовлення збережено локально") + " на " + ready);
       if (openPay) {
@@ -587,6 +603,22 @@
   }
   orderType.addEventListener("change", syncAddress);
   syncAddress();
+
+  const payMethod = $("#payMethod");
+  const cardPay = $("#cardPay");
+  function syncPay() {
+    if (cardPay) cardPay.hidden = !payMethod || payMethod.value !== "card";
+  }
+  if (payMethod) payMethod.addEventListener("change", syncPay);
+  syncPay();
+  document.addEventListener("click", (e) => {
+    const copyBtn = e.target.closest("#cardPay [data-copy]");
+    if (!copyBtn) return;
+    e.preventDefault();
+    const text = copyBtn.dataset.copy || "";
+    const ok = /^\d+$/.test(text) ? "Номер скопійовано" : "Коментар скопійовано";
+    copyText(text, ok);
+  });
 
   const OPEN_MIN = 10 * 60;
   const CLOSE_MIN = 21 * 60 + 30;
@@ -965,6 +997,16 @@
     document.body.classList.toggle("is-editing", !!(editMode && isAdmin));
     orderSections();
     live.sections.forEach((section) => {
+      const hidden = !!section.hidden;
+      const sec = document.getElementById(section.id);
+      if (sec) {
+        sec.classList.toggle("section-hidden", hidden && !!isAdmin);
+        sec.classList.toggle("is-off", hidden && !isAdmin);
+      }
+      document.querySelectorAll('[data-scroll="' + section.id + '"]').forEach((link) => {
+        link.classList.toggle("is-off", hidden && !isAdmin);
+      });
+      if (hidden && !isAdmin) return;
       paintSection(section);
       const items = visibleItems(section);
       if (section.grouped || section.id === "vitryna") {

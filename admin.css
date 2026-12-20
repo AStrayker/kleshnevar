@@ -269,3 +269,14 @@ html, body { touch-action: manipulation; }
 .stock-note { color: var(--muted); font-size: 12px; font-weight: 700; margin-top: 4px; }
 #posterMenu { display: inline-flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 #posterMenu[hidden] { display: none !important; }
+.section-tools { margin: 8px 0 22px; }
+.section-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--line);
+}
+.section-row button {
+  height: 36px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: rgba(255,255,255,0.06);
+  color: #fff; font-weight: 700; cursor: pointer;
+}
+.section-row.is-hidden b { color: #ffb347; }

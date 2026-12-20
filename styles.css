@@ -662,7 +662,23 @@ section { padding: 88px 20px; position: relative; z-index: 2; }
   font: inherit;
 }
 .checkout textarea { min-height: 72px; resize: vertical; }
+.pay-box { display: grid; gap: 6px; }
+.pay-box[hidden] { display: none; }
+.is-off { display: none !important; }
+.pay-line {
+  display: grid; gap: 2px; text-align: left; width: 100%;
+  background: #121214; color: #fff; border: 1px solid var(--line);
+  border-radius: 12px; padding: 10px 12px; font: inherit; cursor: pointer;
+}
+.pay-line span { font-weight: 800; line-height: 1.25; }
+.pay-line small { color: var(--muted); font-size: 12px; }
 .hint { color: var(--muted); font-size: 12px; }
+section.section-hidden .sec-head h2::after {
+  content: " · приховано";
+  color: #ffb347;
+  font-size: .45em;
+  letter-spacing: 0;
+}
 
 /* swipe zone */
 .swipe-edge {
