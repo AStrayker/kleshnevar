@@ -80,9 +80,11 @@
     .ings[hidden] { display: none; }
     .price { margin: 0; color: var(--price); font-family: Oswald, sans-serif; font-weight: 700; font-size: 44px; line-height: .95; white-space: nowrap; }
     .flavors { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; margin-top: 6px; }
-    .flavor { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding-bottom: 7px; border-bottom: 1px solid rgba(255,255,255,.34); }
+    .flavor { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding-bottom: 7px; border-bottom: 1px solid rgba(255,255,255,.34); }
     .flavor:last-child { border-bottom: 0; }
+    .flavor-name { min-width: 0; }
     .flavor h3 { font-size: 30px; font-weight: 500; white-space: nowrap; }
+    .pcs { margin: 2px 0 0; color: #dedede; font-family: Oswald, sans-serif; font-weight: 600; font-size: 18px; line-height: 1; letter-spacing: .02em; }
     .flavor .price { font-size: 38px; }
     .dish {
       width: calc(100% + 36px); margin: auto -18px 0; min-height: 0; flex: 1 1 auto;
@@ -209,12 +211,12 @@
         </div>
         <h2 class="subhead">Креветки у бульйоні</h2>
         <div class="flavors">
-          <div class="flavor"><h3 data-name="cream"></h3><p class="price" data-key="cream"></p></div>
-          <div class="flavor"><h3 data-name="classic"></h3><p class="price" data-key="classic"></p></div>
-          <div class="flavor"><h3 data-name="tomato"></h3><p class="price" data-key="tomato"></p></div>
-          <div class="flavor"><h3 data-name="tomkha"></h3><p class="price" data-key="tomkha"></p></div>
-          <div class="flavor"><h3 data-name="tomyum"></h3><p class="price" data-key="tomyum"></p></div>
-          <div class="flavor"><h3 data-name="garlic"></h3><p class="price" data-key="garlic"></p></div>
+          <div class="flavor"><div class="flavor-name"><h3 data-name="cream"></h3><p class="pcs">30-35 шт</p></div><p class="price" data-key="cream"></p></div>
+          <div class="flavor"><div class="flavor-name"><h3 data-name="classic"></h3><p class="pcs">30-35 шт</p></div><p class="price" data-key="classic"></p></div>
+          <div class="flavor"><div class="flavor-name"><h3 data-name="tomato"></h3><p class="pcs">30-35 шт</p></div><p class="price" data-key="tomato"></p></div>
+          <div class="flavor"><div class="flavor-name"><h3 data-name="tomkha"></h3><p class="pcs">30-35 шт</p></div><p class="price" data-key="tomkha"></p></div>
+          <div class="flavor"><div class="flavor-name"><h3 data-name="tomyum"></h3><p class="pcs">30-35 шт</p></div><p class="price" data-key="tomyum"></p></div>
+          <div class="flavor"><div class="flavor-name"><h3 data-name="garlic"></h3><p class="pcs">30-35 шт</p></div><p class="price" data-key="garlic"></p></div>
         </div>
       </section>
       <section class="col right">
@@ -332,7 +334,9 @@
       });
       document.querySelectorAll("[data-weight]").forEach((el) => {
         const row = map[el.dataset.weight];
-        el.textContent = row ? weightOf(row[2]) : "";
+        const weight = row ? weightOf(row[2]) : "";
+        const pieces = el.dataset.weight === "sauce" || el.dataset.weight === "sauceyum" ? "70-80 шт" : "";
+        el.textContent = [weight, pieces].filter(Boolean).join(" · ");
       });
       document.querySelectorAll("[data-portion]").forEach((el) => {
         el.textContent = portionOf(map[el.dataset.portion]);
