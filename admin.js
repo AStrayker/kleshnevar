@@ -1,5 +1,11 @@
 (() => {
   const $ = (s) => document.querySelector(s);
+  const header = document.querySelector(".header");
+  const onScroll = () => {
+    if (header) header.classList.toggle("scrolled", window.scrollY > 40);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
   const secrets = (window.KLESHNEVAR_SECRETS && window.KLESHNEVAR_SECRETS.firebase) || {};
   if (!secrets.apiKey || !window.firebase) {
     $("#gate").textContent = "Немає конфігурації Firebase.";

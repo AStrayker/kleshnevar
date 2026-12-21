@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Клешневар — товари і статистика</title>
   <link rel="stylesheet" href="styles.css?v=261220a" />
-  <link rel="stylesheet" href="admin.css?v=261220a" />
+  <link rel="stylesheet" href="admin.css?v=261220b" />
   <link rel="icon" href="ico.svg" />
 </head>
 <body>
@@ -28,6 +28,8 @@
       <p class="hint" id="authError"></p>
     </form>
     <div id="panel" hidden>
+      <div class="admin-layout">
+      <div class="admin-main">
       <div class="admin-tools">
         <button class="btn btn-primary" type="button" id="publishBtn">Опублікувати меню</button>
         <button class="btn btn-ghost" type="button" id="posterBtn" aria-expanded="false">Синхронізація з Poster</button>
@@ -78,12 +80,16 @@
           <tbody id="rows"></tbody>
         </table>
       </div>
-      <h2 style="margin-top:28px">Статистика відвідувань</h2>
-      <form id="pageForm" class="admin-tools">
-        <input name="path" placeholder="link1.html" style="height:46px;border-radius:12px;border:1px solid var(--line);background:#0d0d0f;color:#fff;padding:0 12px" />
-        <button class="btn btn-primary" type="submit">Додати сторінку</button>
-      </form>
-      <div id="stats"></div>
+      </div>
+      <aside class="admin-stats">
+        <h2>Статистика відвідувань</h2>
+        <form id="pageForm" class="admin-tools">
+          <input name="path" placeholder="link1.html" style="height:46px;border-radius:12px;border:1px solid var(--line);background:#0d0d0f;color:#fff;padding:0 12px" />
+          <button class="btn btn-primary" type="submit">Додати сторінку</button>
+        </form>
+        <div id="stats"></div>
+      </aside>
+      </div>
       <h2 style="margin-top:28px">Адміністратори</h2>
       <p class="meta">Нового адміна додають тільки в Firebase, у колекції admins.</p>
       <div id="admins"></div>
@@ -126,6 +132,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-storage-compat.js"></script>
-  <script src="admin.js?v=261220a"></script>
+  <script src="admin.js?v=261220b"></script>
 </body>
 </html>
