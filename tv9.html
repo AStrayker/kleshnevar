@@ -11,6 +11,7 @@
     :root { --hot: #ff2a18; --gold: #ff2a18; --line: #ff2a18; --ink: #090807; }
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; background: #050403; color: #fff; font-family: Manrope, system-ui, sans-serif; overflow: hidden; }
+    body:focus { outline: none; }
     #ytv { position: fixed; left: 0; top: 0; width: 480px; height: 270px; opacity: 1; overflow: hidden; pointer-events: none; z-index: 0; }
     #ytv iframe { width: 480px; height: 270px; border: 0; }
     button { font: inherit; color: inherit; cursor: pointer; }
@@ -484,8 +485,13 @@
             let left = 2;
             function done(event) {
               try { event.target.unMute(); event.target.setVolume(100); } catch (err) {}
+              try {
+                const frame = event.target.getIframe();
+                if (frame) frame.tabIndex = -1;
+              } catch (err) {}
+              try { document.body.focus(); } catch (err) {}
               left -= 1;
-              if (!left) resolve();
+              if (left <= 1) resolve();
             }
             const opts = {
               width: 480,
@@ -624,11 +630,27 @@
         if (mode === "pause") pauseCurrent();
         else resumeCurrent();
       }
-      document.addEventListener("pointerdown", () => {
-        if (holdMode === "play" && players[active]) {
-          try { players[active].playVideo(); } catch (err) {}
-        }
-      });
+      function focusPage() {
+        try {
+          document.body.tabIndex = -1;
+          document.body.focus();
+        } catch (err) {}
+      }
+      function kick() {
+        focusPage();
+        const player = players[active];
+        if (holdMode !== "play" || !player) return;
+        try { player.unMute(); } catch (err) {}
+        try { player.setVolume(100); } catch (err) {}
+        try { player.playVideo(); } catch (err) {}
+      }
+      focusPage();
+      window.addEventListener("load", focusPage);
+      window.addEventListener("keydown", kick, true);
+      window.addEventListener("keyup", kick, true);
+      window.addEventListener("click", kick, true);
+      document.addEventListener("pointerdown", kick, true);
+      document.addEventListener("touchstart", kick, true);
       setInterval(() => {
         if (holdMode !== "play" || fading || !players[active] || !ids.length) return;
         try {
