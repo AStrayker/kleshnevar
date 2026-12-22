@@ -340,10 +340,35 @@
     path = path.split("#")[0].split("?")[0];
     return path.split("/").filter(Boolean).pop() || "";
   }
+  let statItems = [];
+  let statHidden = [];
+  function cleanTitle(value) {
+    return String(value || "").trim().slice(0, 80);
+  }
+  function uniquePages(items) {
+    const seen = new Set();
+    return items.filter((item) => {
+      if (!item.file || seen.has(item.file)) return false;
+      seen.add(item.file);
+      return true;
+    });
+  }
+  async function saveStatPages(items, hidden) {
+    statItems = uniquePages(items);
+    const listed = new Set(statItems.map((item) => item.file));
+    statHidden = Array.from(new Set(hidden.map(pageFile).filter((file) => file && !listed.has(file))));
+    await db.collection("stats").doc("pages").set({
+      items: statItems,
+      hidden: statHidden,
+      paths: statItems.map((item) => item.file),
+    });
+  }
+  function paintStats(totals) {
+    $("#stats").innerHTML = statItems.map((item) => `<div class="stat-card" data-file="${esc(item.file)}"><input class="stat-title" value="${esc(item.title)}" placeholder="Назва" /><input class="stat-file" value="${esc(item.file)}" placeholder="nova.html" /><a class="stat-open" href="https://kleshnevar.online/${esc(item.file)}" target="_blank" rel="noopener">kleshnevar.online/${esc(item.file)}</a><div class="stat-actions"><span>${totals[item.file] || 0} візитів</span><button type="button" class="btn btn-ghost" data-save-page>Зберегти</button><button type="button" class="btn btn-ghost" data-drop-page>Видалити</button></div></div>`).join("") || "<p class='meta'>Поки немає сторінок</p>";
+  }
   async function loadStats() {
     const cfg = await db.collection("stats").doc("pages").get();
-    const rawSaved = (cfg.exists && cfg.data().paths) || [];
-    const saved = Array.from(new Set(rawSaved.map(pageFile).filter(Boolean)));
+    const data = cfg.exists ? cfg.data() : {};
     const days = await db.collection("statsDays").get();
     const totals = {};
     days.forEach((doc) => {
@@ -354,13 +379,42 @@
         totals[file] = (totals[file] || 0) + Number(counts[path] || 0);
       });
     });
-    const same = rawSaved.length === saved.length && rawSaved.every((item, index) => item === saved[index]);
-    if (!same) {
-      try { await db.collection("stats").doc("pages").set({ paths: saved }); }
-      catch (err) { console.warn(err); }
+    let hidden = Array.isArray(data.hidden) ? data.hidden.map(pageFile).filter(Boolean) : [];
+    let items = [];
+    if (Array.isArray(data.items)) {
+      items = data.items.map((item) => ({
+        file: pageFile(item && item.file),
+        title: cleanTitle(item && item.title),
+      })).filter((item) => item.file);
+    } else {
+      const legacy = (Array.isArray(data.paths) ? data.paths : []).map(pageFile).filter(Boolean);
+      items = Array.from(new Set(["index2.html", "link1.html"].concat(legacy))).map((file) => ({ file, title: "" }));
     }
-    const paths = Array.from(new Set(["index2.html", "link1.html"].concat(saved, Object.keys(totals))));
-    $("#stats").innerHTML = paths.map((path) => `<div class="stat-row"><b>${esc(path)}</b><span>${totals[path] || 0} візитів</span></div>`).join("");
+    items = uniquePages(items);
+    Object.keys(totals).forEach((file) => {
+      if (hidden.includes(file) || items.some((item) => item.file === file)) return;
+      items.push({ file, title: "" });
+    });
+    hidden = hidden.filter((file) => !items.some((item) => item.file === file));
+    const nextPaths = items.map((item) => item.file);
+    const stored = Array.isArray(data.items) ? data.items : [];
+    const storedHidden = Array.isArray(data.hidden) ? data.hidden.map(pageFile).filter(Boolean) : [];
+    const storedPaths = Array.isArray(data.paths) ? data.paths.map(pageFile) : [];
+    const changed = !Array.isArray(data.items)
+      || stored.length !== items.length
+      || items.some((item, index) => pageFile(stored[index] && stored[index].file) !== item.file || cleanTitle(stored[index] && stored[index].title) !== item.title)
+      || storedHidden.length !== hidden.length
+      || hidden.some((file, index) => storedHidden[index] !== file)
+      || storedPaths.length !== nextPaths.length
+      || nextPaths.some((file, index) => storedPaths[index] !== file);
+    if (changed) {
+      try { await saveStatPages(items, hidden); }
+      catch (err) { console.warn(err); statItems = items; statHidden = hidden; }
+    } else {
+      statItems = items;
+      statHidden = hidden;
+    }
+    paintStats(totals);
   }
   async function loadAdmins() {
     const snap = await db.collection("admins").get();
@@ -594,15 +648,70 @@
   });
   $("#pageForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const path = pageFile(new FormData(e.target).get("path"));
-    if (!path) return;
-    const ref = db.collection("stats").doc("pages");
-    const snap = await ref.get();
-    const paths = Array.from(new Set(((snap.exists && snap.data().paths) || []).map(pageFile).filter(Boolean).concat(path)));
-    await ref.set({ paths });
+    const form = new FormData(e.target);
+    const path = pageFile(form.get("path"));
+    if (!path) {
+      say("Вкажіть файл сторінки, наприклад nova.html.");
+      return;
+    }
+    const items = statItems.filter((item) => item.file !== path).concat({ file: path, title: cleanTitle(form.get("title")) });
+    const hidden = statHidden.filter((file) => file !== path);
+    await saveStatPages(items, hidden);
     e.target.reset();
     await loadStats();
-    say("Сторінку додано. Щоб візити рахувались, на ній має бути track.js.");
+    say("Сторінку додано. Скопіюйте код нижче у файл " + path + ".");
+  });
+  $("#stats").addEventListener("click", async (e) => {
+    const card = e.target.closest(".stat-card");
+    if (!card) return;
+    const oldFile = card.dataset.file || "";
+    const title = cleanTitle(card.querySelector(".stat-title").value);
+    if (e.target.closest("[data-drop-page]")) {
+      const label = title || oldFile;
+      if (!confirm("Прибрати «" + label + "» зі списку?")) return;
+      try {
+        await saveStatPages(statItems.filter((item) => item.file !== oldFile), statHidden.concat(oldFile));
+        await loadStats();
+        say("Сторінку прибрано зі списку. Старі візити лишаються в базі.");
+      } catch (err) {
+        console.warn(err);
+        say("Не вдалося прибрати сторінку.");
+      }
+      return;
+    }
+    if (!e.target.closest("[data-save-page]")) return;
+    const file = pageFile(card.querySelector(".stat-file").value);
+    if (!file) {
+      say("Вкажіть файл сторінки, наприклад nova.html.");
+      return;
+    }
+    const items = [];
+    statItems.forEach((item) => {
+      if (item.file === file && item.file !== oldFile) return;
+      if (item.file === oldFile) items.push({ file, title });
+      else items.push(item);
+    });
+    const hidden = statHidden.filter((name) => name !== file);
+    if (file !== oldFile) hidden.push(oldFile);
+    try {
+      await saveStatPages(items, hidden);
+      await loadStats();
+      say("Сторінку оновлено.");
+    } catch (err) {
+      console.warn(err);
+      say("Не вдалося зберегти сторінку.");
+    }
+  });
+  $("#copyTrack").addEventListener("click", async () => {
+    const text = $("#trackCode").value;
+    try {
+      await navigator.clipboard.writeText(text);
+      say("Код скопійовано.");
+    } catch (err) {
+      $("#trackCode").focus();
+      $("#trackCode").select();
+      say("Виділіть код і скопіюйте його.");
+    }
   });
   function normName(value) {
     return String(value || "")

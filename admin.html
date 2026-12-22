@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Клешневар — товари і статистика</title>
   <link rel="stylesheet" href="styles.css?v=261220a" />
-  <link rel="stylesheet" href="admin.css?v=261220b" />
+  <link rel="stylesheet" href="admin.css?v=261222a" />
   <link rel="icon" href="ico.svg" />
 </head>
 <body>
@@ -84,10 +84,29 @@
       <aside class="admin-stats">
         <h2>Статистика відвідувань</h2>
         <form id="pageForm" class="admin-tools">
-          <input name="path" placeholder="link1.html" style="height:46px;border-radius:12px;border:1px solid var(--line);background:#0d0d0f;color:#fff;padding:0 12px" />
+          <input name="title" placeholder="Назва в списку" />
+          <input name="path" placeholder="nova.html" />
           <button class="btn btn-primary" type="submit">Додати сторінку</button>
         </form>
         <div id="stats"></div>
+        <div class="stat-code">
+          <p class="meta">Код нової сторінки. Збережіть його файлом у корені сайту, поруч з index.html. Ім’я файлу має збігатися з посиланням у списку.</p>
+          <textarea id="trackCode" readonly spellcheck="false"><!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <title>Клешневар</title>
+</head>
+<body>
+  <p>Сторінка</p>
+  <script src="config.secrets.example.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore-compat.js"></script>
+  <script src="track.js?v=261215b"></script>
+</body>
+</html></textarea>
+          <button class="btn btn-ghost" type="button" id="copyTrack">Копіювати код</button>
+        </div>
       </aside>
       </div>
       <h2 style="margin-top:28px">Адміністратори</h2>
@@ -132,6 +151,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-storage-compat.js"></script>
-  <script src="admin.js?v=261220b"></script>
+  <script src="admin.js?v=261222a"></script>
 </body>
 </html>
