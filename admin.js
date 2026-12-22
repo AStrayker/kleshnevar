@@ -1147,7 +1147,8 @@
       });
       parts.push("</div>");
     }
-    parts.push('<div class="import-block"><h3>Немає у файлі (' + plan.missing.length + ")</h3>");
+    const absent = plan.source === "poster" ? "Немає в Poster" : "Немає у файлі";
+    parts.push('<div class="import-block"><h3>' + absent + " (" + plan.missing.length + ")</h3>");
     parts.push('<p class="meta">Ці позиції вітрини є в меню і відсутні в новому списку. Галочка сховає їх кнопкою «Оновити обрані».</p>');
     if (!plan.missing.length) parts.push('<p class="meta">Немає.</p>');
     plan.missing.forEach((row) => {
@@ -1156,7 +1157,7 @@
       parts.push(importRow(row.key, false, esc(row.item.name || "") + hidden, money(row.item.price) + unit, ""));
     });
     parts.push("</div>");
-    $("#importSummary").textContent = "Тару, наклейки і пакети пропущено: " + plan.skipped + ". Без змін: " + plan.same + ". Ціна та сама, можна змінити вагу: " + plan.steady.length + ". Немає у файлі: " + plan.missing.length + ".";
+    $("#importSummary").textContent = "Тару, наклейки і пакети пропущено: " + plan.skipped + ". Без змін: " + plan.same + ". Ціна та сама, можна змінити вагу: " + plan.steady.length + ". " + absent + ": " + plan.missing.length + ".";
     $("#importBody").innerHTML = parts.join("");
     $("#importAll").disabled = !prices.length;
     document.body.style.overflow = "hidden";
@@ -1268,7 +1269,47 @@
     menu.hidden = !menu.hidden;
     $("#posterBtn").setAttribute("aria-expanded", menu.hidden ? "false" : "true");
   });
-  $("#importBtn").addEventListener("click", () => $("#importFile").click());
+  async function pullPoster() {
+    if (!user) {
+      say("Увійдіть ще раз.");
+      return;
+    }
+    const button = $("#importBtn");
+    button.disabled = true;
+    say("Завантажую позиції з Poster…");
+    try {
+      const token = await user.getIdToken();
+      const res = await fetch("https://kleshnevartelegrambot-production.up.railway.app/poster/menu", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token },
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || !data.ok || !Array.isArray(data.products)) {
+        const reason = data && data.reason;
+        if (reason === "token") say("На сервері ще немає токена Poster. У Railway додайте змінну POSTER_TOKEN.");
+        else if (reason === "denied") say("Poster не прийняв токен. Перевірте змінну POSTER_TOKEN у Railway.");
+        else if (reason === "firebase") say("Бот не підключений до Firebase.");
+        else if (res.status === 401 || res.status === 403) say("Вхід не підтверджено. Вийдіть і увійдіть знову.");
+        else say("Poster не відповів. Спробуйте ще раз.");
+        return;
+      }
+      if (!data.products.length) {
+        say("Poster повернув порожній список товарів.");
+        return;
+      }
+      const plan = planImport(data.products);
+      plan.source = "poster";
+      openImport(plan);
+      say("Список з Poster відкрито. У каталог нічого не записано.");
+    } catch (err) {
+      console.warn(err);
+      say("Не вдалося завантажити позиції з Poster.");
+    } finally {
+      button.disabled = false;
+    }
+  }
+  $("#importBtn").addEventListener("click", () => pullPoster());
+  $("#importFileBtn").addEventListener("click", () => $("#importFile").click());
   $("#stockBtn").addEventListener("click", () => $("#stockFile").click());
   $("#importFile").addEventListener("change", async (event) => {
     const file = event.target.files && event.target.files[0];

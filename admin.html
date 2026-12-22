@@ -37,6 +37,7 @@
           <button class="btn btn-ghost" type="button" id="stockBtn">Синхронізація залишків</button>
           <input id="stockFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
           <button class="btn btn-ghost" type="button" id="importBtn">Синхронізація позицій і цін</button>
+          <button class="btn btn-ghost" type="button" id="importFileBtn">З файлу</button>
           <input id="importFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
         </span>
         <button class="btn btn-ghost" type="button" id="logoutBtn">Вийти</button>
@@ -55,7 +56,7 @@
       <h2>Розділи</h2>
       <div class="section-tools" id="sections"></div>
       <h2>Усі товари</h2>
-      <p class="meta">Натисніть ціну, назву, тару або вагу, щоб замінити. У раків кожен розмір має свою ціну. Порожнє поле лишає стару ціну. Для знижки на новій позиції вкажіть стару ціну — вона буде перекреслена. Фото змінюється кліком по знімку. «Синхронізація з Poster» відкриває залишки або позиції і ціни. Тара, наклейки і пакети у список не потрапляють. Для вагової позиції оберіть ціну за 100 г або за 1000 г.</p>
+      <p class="meta">Натисніть ціну, назву, тару або вагу, щоб замінити. У раків кожен розмір має свою ціну. Порожнє поле лишає стару ціну. Для знижки на новій позиції вкажіть стару ціну — вона буде перекреслена. Фото змінюється кліком по знімку. «Синхронізація позицій і цін» бере товари з Poster. «З файлу» лишає старий Excel. Залишки як і раніше з файлу. Тара, наклейки і пакети у список не потрапляють. Для вагової позиції оберіть ціну за 100 г або за 1000 г.</p>
       <form id="addForm" class="admin-tools">
         <input name="name" required placeholder="Назва" />
         <input name="price" required type="number" min="0" step="0.01" placeholder="Нова ціна" />
@@ -151,6 +152,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-storage-compat.js"></script>
-  <script src="admin.js?v=261222a"></script>
+  <script src="admin.js?v=261222d"></script>
 </body>
 </html>
