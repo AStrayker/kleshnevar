@@ -170,11 +170,7 @@ html, body { touch-action: manipulation; }
     align-items: start;
   }
   .admin-stats {
-    position: sticky;
-    top: 120px;
-    max-height: calc(100vh - 140px);
     margin-top: 0;
-    overflow: auto;
     padding: 14px 14px 16px;
     border: 1px solid var(--line);
     border-radius: 16px;
