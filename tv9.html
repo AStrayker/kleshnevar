@@ -58,6 +58,7 @@
     .size:last-child { border-right: 0; }
     .size b { display: block; color: #fff; font-family: Oswald, sans-serif; font-weight: 700; font-size: 52px; line-height: .86; letter-spacing: .02em; }
     .size span { display: block; margin-top: 2px; color: #fff; font-weight: 800; font-size: 20px; line-height: 1; }
+    .size .grams { margin-top: 1px; color: #fff; font-weight: 600; font-size: 15px; letter-spacing: .01em; }
     .size strong { display: inline-block; margin-top: 2px; color: var(--gold); font-family: Oswald, sans-serif; font-weight: 700; font-size: 46px; line-height: .9; white-space: nowrap; }
     .size strong::after { content: ""; display: block; height: 5px; margin-top: 2px; background: var(--hot); border-radius: 4px; transform: rotate(-1.5deg); }
     .half { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 6px 28px 0; }
@@ -152,7 +153,8 @@
   </div>
   <script>
     const CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vThtiqc3OtXf4aXEqRa4KkpPaCIbQ0WSnLplw2QdS0EcfMrXKkjZ0j2ro5qK-bCtsNH8ONIVIFUTc2o/pub?gid=75204837&single=true&output=csv";
-    const SPEC = { m: "30-35 шт", l: "23-25 шт", xl: "15-18 шт", xxl: "10-14 шт" };
+    const SPEC = { m: "35-40 шт", l: "28-32 шт", xl: "15-18 шт", xxl: "10-13 шт" };
+    const WEIGHT = { m: "20-30 гр./шт.", l: "30-40 гр./шт.", xl: "40-70 гр./шт.", xxl: "70+ гр./шт." };
     const FALLBACK = [
       ["Раки BBQ", "M, L, XL, XXL", "1 кг", "1400, 2000, 2600, 3200", ""],
       ["Раки вершкові", "M, L, XL, XXL", "1 кг", "1400, 2000, 2600, 3200", ""],
@@ -236,9 +238,12 @@
         mark.textContent = size;
         const count = document.createElement("span");
         count.textContent = piecesOf(size, counts, i);
+        const grams = document.createElement("span");
+        grams.className = "grams";
+        grams.textContent = WEIGHT[String(size).toLowerCase()] || "";
         const price = document.createElement("strong");
         price.textContent = prices[i] ? prices[i] + " грн" : "";
-        card.append(mark, count, price);
+        card.append(mark, count, grams, price);
         sizesEl.appendChild(card);
       });
     }
